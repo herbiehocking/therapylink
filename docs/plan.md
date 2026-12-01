@@ -46,7 +46,7 @@ Letters refer to the brief.
 | (b) b | Mood of the day on the six-colour scale, with a comment | Haytham |
 | (b) c | Journal entries saved with date and time | Haytham |
 | (b) d | Meditation and relaxation exercises by keyword search | Haytham |
-| All | Data integrity: realistic names, emails, dates, conditions; re-prompt until valid | Haytham |
+| All | Data integrity, re-prompting until valid: names and emails (Haytham), dates and times (Yuhan), conditions (Danny) | Haytham, Yuhan, Danny |
 | (b) e | Patient books and cancels on the MHWP's calendar; MHWP must confirm | Yuhan |
 | (b) f | Email to the patient on every confirmation and cancellation | Yuhan |
 | (c) a | MHWP calendar with requested and confirmed appointments | Yuhan |
@@ -64,14 +64,14 @@ Letters refer to the brief.
 |---|---|---|
 | Herbie | Login, menus, user classes, persistence, disabled-user rule, integration, zip | 22% |
 | Nathan | Admin: allocate, edit, delete, disable, summary | 19% |
-| Haytham | Patient wellbeing (profile, mood, journal, meditation search) and shared validation | 20% |
-| Yuhan | Appointments: calendar, booking, confirm and cancel, emails | 20% |
-| Danny | MHWP records and dashboard, mood chart, testing, video | 19% |
+| Haytham | Patient wellbeing (profile, mood, journal, meditation search) and shared input checks | 17% |
+| Yuhan | Appointments: calendar, booking, confirm and cancel, emails, date and time checks | 22% |
+| Danny | MHWP records and dashboard, conditions list, mood chart, testing, video | 20% |
 
 ## Getting started
 
-- **Herbie sets up the skeleton and data format first** (users, allocations, bookings, moods, journals, records), so everyone builds against the same structure.
-- **Haytham delivers the validation helpers early** (names, emails, dates and times, conditions), because Admin, Appointments and MHWP records all use them.
+- **Herbie sets up the skeleton and data format first** (users, allocations, bookings, moods, journals, records), with a working stub for every shared function, so everyone builds against the same structure without waiting on anyone.
+- **Haytham delivers the input helpers early** (menus, names, emails, text, moods), because every role uses them.
 - **Yuhan shares a "bookings for an MHWP" helper early**, because the admin summary and the MHWP dashboard both read bookings.
 - **Danny writes the test checklist from the brief on day 1** and checks every pull request against it.
 
@@ -94,6 +94,7 @@ Letters refer to the brief.
 
 - `main.py`: start-up, login loop, logout, and a menu per role that calls everyone's features.
 - User classes: a shared `User` base class with `Admin`, `Patient` and `MHWP` subclasses.
+- Working stubs: every shared function in [`architecture.md`](architecture.md) gets a simple placeholder in the skeleton that already works (e.g. `ask_date` is a plain `input()`), so nobody is blocked; each owner replaces their stubs with the real version.
 - Persistence: load everything at start-up, save after every change, create the seed users (`admin`, `patient1` to `patientN`, `mhwp1` to `mhwpN`, empty passwords) if no data exists. File paths are built from the folder `main.py` is in, so the app works whichever folder it is run from.
 - Disabled users: they can log in and out, but every other menu option is refused with a message. Enforced once in the menu so no feature has to check it.
 - Review and merge pull requests; build the final zip.
@@ -110,19 +111,20 @@ Letters refer to the brief.
 
 ---
 
-### Haytham: Patient wellbeing and validation (20%)
+### Haytham: Patient wellbeing and input checks (17%)
 
 - (b) a: patient edits their name, email and emergency contact email, through a shared `edit_details` that Nathan's admin edit also uses.
 - (b) b: mood of the day on the six colours in Figure 1 (dark green to dark red) with a comment.
 - (b) c: journal entries, each saved with the current date and time; patients can read them back.
 - (b) d: keyword search over a built-in catalogue of real meditation and relaxation exercises from freemindfulness.org and Insight Timer, returning titles and links that open in the browser.
-- Data integrity for the whole app: validators for names, emails, dates and times, and the predefined conditions list; each re-prompts until the input is valid, using custom exceptions as in Lab 5.
+- Input checks shared by every role: menus, names, emails, free text and moods; each re-prompts until the input is valid. A base exception in `validation.py` that everyone's custom exceptions extend, as in Lab 5.
 
 ---
 
-### Yuhan: Appointments and email (20%)
+### Yuhan: Appointments and email (22%)
 
 - Booking record: patient, MHWP, date, time slot, status (requested, confirmed, cancelled). Slots in working hours only; no past dates; no double booking; no new bookings with a disabled MHWP.
+- Date and time checks, in `appointments.py`: real calendar dates, weekdays only, times from `SLOT_TIMES`, tomorrow up to four weeks ahead; re-prompts until valid.
 - (b) e: patient sees their MHWP's calendar as text, picks a free slot to request, and can cancel.
 - (c) a: MHWP sees their calendar with requested and confirmed appointments.
 - (c) b: MHWP confirms or cancels a request.
@@ -132,9 +134,9 @@ Letters refer to the brief.
 
 ---
 
-### Danny: MHWP records, dashboard and testing (19%)
+### Danny: MHWP records, dashboard and testing (20%)
 
-- (c) c and (c) d: MHWP adds conditions (from the predefined list) and notes to their own patients' records.
+- (c) c and (c) d: MHWP adds conditions and notes to their own patients' records. Owns the predefined `CONDITIONS` list and `ask_condition`, in `records.py`, so made-up conditions are never accepted.
 - (c) e: dashboard listing all their patients (details, conditions, latest mood, upcoming appointments) and a mood chart per patient, drawn as text in the terminal.
 - Test checklist covering every line of the brief; test each pull request against it; run the clean-machine install check.
 - Plan and edit the video (install, then every feature); everyone records their own features.
