@@ -14,6 +14,7 @@ We build the required features first. Extra features only start once every core 
 | Storage | JSON files, created with the seed users on first run |
 | Logins | `admin`, `patient1`, `mhwp1`, ..., all with an empty password |
 | Email | Simulated in-app inbox (checking with the TA) |
+| Meditation search | Built-in catalogue of real links from freemindfulness.org and Insight Timer, searched by keyword (checking with the TA) |
 | Mood chart | Text chart in the terminal, last 14 days |
 | Libraries | Standard library; NumPy and Pandas only where they help; Python 3.13 |
 
@@ -84,7 +85,7 @@ Letters refer to the brief.
 | 11 Dec | **Core freeze**: every required feature merged |
 | 11 to 13 Dec | Full test against the checklist; fix bugs; extras only if the core is clean |
 | 14 Dec | Unzip and run on a clean Mac and Windows machine; record the video |
-| 15 Dec | Submit `groupNN.zip`; everyone submits IPAC |
+| 15 Dec | Submit `group02.zip`; everyone submits IPAC |
 | 16 Dec | Deadline |
 
 ## Roles
@@ -93,7 +94,7 @@ Letters refer to the brief.
 
 - `main.py`: start-up, login loop, logout, and a menu per role that calls everyone's features.
 - User classes: a shared `User` base class with `Admin`, `Patient` and `MHWP` subclasses.
-- Persistence: load everything at start-up, save after every change, create the seed users (`admin`, `patient1` to `patientN`, `mhwp1` to `mhwpN`, empty passwords) if no data exists.
+- Persistence: load everything at start-up, save after every change, create the seed users (`admin`, `patient1` to `patientN`, `mhwp1` to `mhwpN`, empty passwords) if no data exists. File paths are built from the folder `main.py` is in, so the app works whichever folder it is run from.
 - Disabled users: they can log in and out, but every other menu option is refused with a message. Enforced once in the menu so no feature has to check it.
 - Review and merge pull requests; build the final zip.
 
@@ -102,8 +103,8 @@ Letters refer to the brief.
 ### Nathan: Admin (19%)
 
 - (a) a: allocate a patient to an MHWP; one MHWP per patient. Agree with Yuhan what happens to a patient's bookings when they are reallocated.
-- (a) b: edit any MHWP's or patient's details, using the shared validators.
-- (a) c: delete a patient or MHWP, removing everything linked to them (allocation, bookings, moods, journal, records).
+- (a) b: edit any MHWP's or patient's details, using Haytham's shared `edit_details`.
+- (a) c: delete a patient or MHWP, removing everything linked to them (allocation, bookings, emails, moods, journal, records) through each owner's remove function.
 - (a) d: disable and re-enable a user.
 - (a) e: summary of all patients, MHWPs and allocations, plus the number of confirmed bookings per MHWP for the current week (Monday to Sunday).
 
@@ -111,22 +112,23 @@ Letters refer to the brief.
 
 ### Haytham: Patient wellbeing and validation (20%)
 
-- (b) a: patient edits their name, email and emergency contact email.
+- (b) a: patient edits their name, email and emergency contact email, through a shared `edit_details` that Nathan's admin edit also uses.
 - (b) b: mood of the day on the six colours in Figure 1 (dark green to dark red) with a comment.
 - (b) c: journal entries, each saved with the current date and time; patients can read them back.
-- (b) d: keyword search over meditation and relaxation exercises from freemindfulness.org and Insight Timer, returning titles and links that open in the browser.
+- (b) d: keyword search over a built-in catalogue of real meditation and relaxation exercises from freemindfulness.org and Insight Timer, returning titles and links that open in the browser.
 - Data integrity for the whole app: validators for names, emails, dates and times, and the predefined conditions list; each re-prompts until the input is valid, using custom exceptions as in Lab 5.
 
 ---
 
 ### Yuhan: Appointments and email (20%)
 
-- Booking record: patient, MHWP, date, time slot, status (requested, confirmed, cancelled). Slots in working hours only; no past dates; no double booking.
+- Booking record: patient, MHWP, date, time slot, status (requested, confirmed, cancelled). Slots in working hours only; no past dates; no double booking; no new bookings with a disabled MHWP.
 - (b) e: patient sees their MHWP's calendar as text, picks a free slot to request, and can cancel.
 - (c) a: MHWP sees their calendar with requested and confirmed appointments.
 - (c) b: MHWP confirms or cancels a request.
 - (b) f and (c) b: an email to the patient on every confirmation or cancellation, and to both MHWP and patient when the MHWP acts.
 - Helper returning an MHWP's bookings (by status and week) for the admin summary and the dashboard.
+- Remove functions for Nathan's delete: cancel a user's future bookings, and delete their bookings and inbox.
 
 ---
 

@@ -38,7 +38,7 @@ START
 
 ### Data
 
-Everything lives in `data/`, which is not committed: `storage.py` creates it with the seed data on first run. Users are referred to by username everywhere. Dates are stored as `2026-12-07`, times as `14:00`, timestamps as `2026-12-07T14:05:31`.
+Everything lives in `data/`, next to `main.py`, which is not committed: `storage.py` creates it with the seed data on first run. Paths are built from the folder `main.py` is in, never the current working directory. Users are referred to by username everywhere. Dates are stored as `2026-12-07`, times as `14:00`, timestamps as `2026-12-07T14:05:31`.
 
 `users.json` is loaded into `Admin`, `Patient` and `MHWP` objects (each class has `to_dict()` and `from_dict()`). The other files stay as plain lists and dictionaries.
 
@@ -103,14 +103,16 @@ Only functions called by someone else are listed; internal helpers are up to the
 | `ask_menu(options)` | Haytham | List of option names | The chosen number; `0` means back |
 | `ask_name`, `ask_email`, `ask_date`, `ask_time`, `ask_text` | Haytham | Prompt | A valid value, or `None` if the user typed `0` to go back |
 | `ask_mood()`, `ask_condition()` | Haytham | | A score from `MOODS`, a name from `CONDITIONS`, or `None` |
+| `edit_details(user, fields)` | Haytham | A user object, the fields that may be edited | Asks for each new value (Enter keeps the old one), validates, saves |
 | `bookings_for(username, status=None, week_of=None)` | Yuhan | Patient or MHWP username, optional filters | Matching bookings, sorted by date and time |
 | `send_email(to, subject, body)` | Yuhan | Recipient's username | Adds it to their inbox and to `data/outbox/` |
 | `cancel_bookings_for(username, reason)` | Yuhan | Username | Cancels their future bookings and emails both people |
+| `remove_appointments_for(username)` | Yuhan | Username | Deletes their bookings and their inbox |
 | `remove_wellbeing_for(username)` | Haytham | Patient username | Deletes their moods and journal |
 | `remove_record_for(username)` | Danny | Patient username | Deletes their record |
 | `mood_chart(username)` | Danny | Patient username | The 14-day chart as text |
 
-Nathan's delete and reallocate call `cancel_bookings_for` and the `remove_..._for` functions, so each owner keeps control of their own data.
+Nathan's code reuses everyone else's: reallocation calls `cancel_bookings_for`; delete calls `cancel_bookings_for` and then every `remove_..._for`; editing calls `edit_details`. Each owner keeps control of their own data.
 
 ## Behaviour
 
@@ -129,8 +131,9 @@ The app should feel like one program, not five.
 
 - **Login**: usernames and passwords must match exactly; every seed password is empty.
 - **Disabled users** can log in and log out, nothing else. The admin cannot be disabled or deleted.
+- **Disabled MHWPs** cannot take new bookings; their patients are told to contact the admin.
 - **Allocation**: one MHWP per patient. Reallocating cancels the patient's future bookings with the old MHWP and emails both.
-- **Deleting a patient** removes them and everything linked to them: bookings, moods, journal, record and emails.
+- **Deleting a patient** cancels their future bookings (emailing the MHWP), then removes them and everything linked to them: bookings, emails, moods, journal and record.
 - **Deleting an MHWP** cancels their future bookings (emailing each patient), leaves their patients unallocated, then removes them.
 - **Booking**: only an allocated patient can book, with their own MHWP; slots from `SLOT_TIMES`, from tomorrow up to four weeks ahead; a slot that is already requested or confirmed cannot be booked again.
 - **Cancelling**: the patient can cancel a requested or confirmed booking; the MHWP can confirm or cancel a request and cancel a confirmed booking.
@@ -151,4 +154,6 @@ The app should feel like one program, not five.
 - Delete an MHWP with patients and bookings: patients unallocated, bookings cancelled, emails sent.
 - Two patients try to book the same slot with the same MHWP: the second is refused.
 - An unallocated patient tries to book: told they need an MHWP first.
+- A patient whose MHWP is disabled tries to book: refused and told to contact the admin.
+- Run `python3 therapylink/main.py` from another folder: same data, nothing new created there.
 - The console cannot print emoji: the mood chart falls back to letters.

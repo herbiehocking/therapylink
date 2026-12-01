@@ -27,5 +27,5 @@ Logins: `admin`, `patient1`, `patient2`, ..., `mhwp1`, `mhwp2`, ..., all with an
 
 ## Submission
 
-- One `groupNN.zip` (50MB max) on Moodle, containing every `.py` file and a 5 to 7 minute `.mp4`: part 1 installs the app, part 2 demonstrates every feature (not the code).
+- One `group02.zip` (50MB max) on Moodle, containing every `.py` file and a 5 to 7 minute `.mp4`: part 1 installs the app, part 2 demonstrates every feature (not the code).
 - Each member submits their own IPAC form on Moodle. Late IPAC forms are penalised.
