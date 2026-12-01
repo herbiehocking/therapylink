@@ -35,25 +35,25 @@ Letters refer to the brief.
 |---|---|---|
 | All | Login and logout for all three roles | Herbie |
 | All | Persistence across sessions | Herbie |
-| (a) d | Disabled users can log in and out but every action is refused | Herbie, Member 2 |
-| (a) a | Allocate each patient to one MHWP | Member 2 |
-| (a) b | Edit MHWP and patient information | Member 2 |
-| (a) c | Delete a user | Member 2 |
-| (a) d | Disable a user | Member 2 |
-| (a) e | Summary: patients, MHWPs, allocations, confirmed bookings per MHWP this week | Member 2 |
-| (b) a | Patient edits name, email, emergency contact email | Member 3 |
-| (b) b | Mood of the day on the six-colour scale, with a comment | Member 3 |
-| (b) c | Journal entries saved with date and time | Member 3 |
-| (b) d | Meditation and relaxation exercises by keyword search | Member 3 |
-| All | Data integrity: realistic names, emails, dates, conditions; re-prompt until valid | Member 3 |
-| (b) e | Patient books and cancels on the MHWP's calendar; MHWP must confirm | Member 4 |
-| (b) f | Email to the patient on every confirmation and cancellation | Member 4 |
-| (c) a | MHWP calendar with requested and confirmed appointments | Member 4 |
-| (c) b | MHWP confirms or cancels; email to both | Member 4 |
-| (c) c | MHWP adds conditions and notes to a patient's record | Member 5 |
-| (c) d | Conditions chosen from a predefined list | Member 5 |
-| (c) e | MHWP dashboard: summary of all their patients and a mood chart per patient | Member 5 |
-| Submission | Testing, install check on a clean machine, video | Member 5, everyone |
+| (a) d | Disabled users can log in and out but every action is refused | Herbie, Nathan |
+| (a) a | Allocate each patient to one MHWP | Nathan |
+| (a) b | Edit MHWP and patient information | Nathan |
+| (a) c | Delete a user | Nathan |
+| (a) d | Disable a user | Nathan |
+| (a) e | Summary: patients, MHWPs, allocations, confirmed bookings per MHWP this week | Nathan |
+| (b) a | Patient edits name, email, emergency contact email | Haytham |
+| (b) b | Mood of the day on the six-colour scale, with a comment | Haytham |
+| (b) c | Journal entries saved with date and time | Haytham |
+| (b) d | Meditation and relaxation exercises by keyword search | Haytham |
+| All | Data integrity: realistic names, emails, dates, conditions; re-prompt until valid | Haytham |
+| (b) e | Patient books and cancels on the MHWP's calendar; MHWP must confirm | Yuhan |
+| (b) f | Email to the patient on every confirmation and cancellation | Yuhan |
+| (c) a | MHWP calendar with requested and confirmed appointments | Yuhan |
+| (c) b | MHWP confirms or cancels; email to both | Yuhan |
+| (c) c | MHWP adds conditions and notes to a patient's record | Danny |
+| (c) d | Conditions chosen from a predefined list | Danny |
+| (c) e | MHWP dashboard: summary of all their patients and a mood chart per patient | Danny |
+| Submission | Testing, install check on a clean machine, video | Danny, everyone |
 
 ## Roles Overview
 
@@ -62,17 +62,17 @@ Letters refer to the brief.
 | Name | Core | Percent |
 |---|---|---|
 | Herbie | Login, menus, user classes, persistence, disabled-user rule, integration, zip | 22% |
-| Member 2 | Admin: allocate, edit, delete, disable, summary | 19% |
-| Member 3 | Patient wellbeing (profile, mood, journal, meditation search) and shared validation | 20% |
-| Member 4 | Appointments: calendar, booking, confirm and cancel, emails | 20% |
-| Member 5 | MHWP records and dashboard, mood chart, testing, video | 19% |
+| Nathan | Admin: allocate, edit, delete, disable, summary | 19% |
+| Haytham | Patient wellbeing (profile, mood, journal, meditation search) and shared validation | 20% |
+| Yuhan | Appointments: calendar, booking, confirm and cancel, emails | 20% |
+| Danny | MHWP records and dashboard, mood chart, testing, video | 19% |
 
 ## Getting started
 
 - **Herbie sets up the skeleton and data format first** (users, allocations, bookings, moods, journals, records), so everyone builds against the same structure.
-- **Member 3 delivers the validation helpers early** (names, emails, dates and times, conditions), because Admin, Appointments and MHWP records all use them.
-- **Member 4 shares a "bookings for an MHWP" helper early**, because the admin summary and the MHWP dashboard both read bookings.
-- **Member 5 writes the test checklist from the brief on day 1** and checks every pull request against it.
+- **Haytham delivers the validation helpers early** (names, emails, dates and times, conditions), because Admin, Appointments and MHWP records all use them.
+- **Yuhan shares a "bookings for an MHWP" helper early**, because the admin summary and the MHWP dashboard both read bookings.
+- **Danny writes the test checklist from the brief on day 1** and checks every pull request against it.
 
 ## Timeline
 
@@ -99,9 +99,9 @@ Letters refer to the brief.
 
 ---
 
-### Member 2: Admin (19%)
+### Nathan: Admin (19%)
 
-- (a) a: allocate a patient to an MHWP; one MHWP per patient. Agree with Member 4 what happens to a patient's bookings when they are reallocated.
+- (a) a: allocate a patient to an MHWP; one MHWP per patient. Agree with Yuhan what happens to a patient's bookings when they are reallocated.
 - (a) b: edit any MHWP's or patient's details, using the shared validators.
 - (a) c: delete a patient or MHWP, removing everything linked to them (allocation, bookings, moods, journal, records).
 - (a) d: disable and re-enable a user.
@@ -109,7 +109,7 @@ Letters refer to the brief.
 
 ---
 
-### Member 3: Patient wellbeing and validation (20%)
+### Haytham: Patient wellbeing and validation (20%)
 
 - (b) a: patient edits their name, email and emergency contact email.
 - (b) b: mood of the day on the six colours in Figure 1 (dark green to dark red) with a comment.
@@ -119,7 +119,7 @@ Letters refer to the brief.
 
 ---
 
-### Member 4: Appointments and email (20%)
+### Yuhan: Appointments and email (20%)
 
 - Booking record: patient, MHWP, date, time slot, status (requested, confirmed, cancelled). Slots in working hours only; no past dates; no double booking.
 - (b) e: patient sees their MHWP's calendar as text, picks a free slot to request, and can cancel.
@@ -130,7 +130,7 @@ Letters refer to the brief.
 
 ---
 
-### Member 5: MHWP records, dashboard and testing (19%)
+### Danny: MHWP records, dashboard and testing (19%)
 
 - (c) c and (c) d: MHWP adds conditions (from the predefined list) and notes to their own patients' records.
 - (c) e: dashboard listing all their patients (details, conditions, latest mood, upcoming appointments) and a mood chart per patient, drawn as text in the terminal.

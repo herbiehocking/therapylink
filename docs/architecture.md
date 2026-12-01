@@ -14,11 +14,11 @@ START
     0 at the username prompt -> quit
   role menu (Herbie)
     disabled user -> "Your account is disabled." Only Logout works.
-    admin   -> allocate | edit user | delete user | disable/enable | summary      (Member 2)
-    patient -> edit details | mood | journal | meditation search                 (Member 3)
-               book | cancel | my appointments | inbox                           (Member 4)
-    mhwp    -> calendar | confirm or cancel requests | inbox                     (Member 4)
-               patient records | dashboard                                       (Member 5)
+    admin   -> allocate | edit user | delete user | disable/enable | summary      (Nathan)
+    patient -> edit details | mood | journal | meditation search                 (Haytham)
+               book | cancel | my appointments | inbox                           (Yuhan)
+    mhwp    -> calendar | confirm or cancel requests | inbox                     (Yuhan)
+               patient records | dashboard                                       (Danny)
     every menu ends with 0 Logout -> back to the login loop
   after every change -> save(<file>) (Herbie)
 ```
@@ -30,11 +30,11 @@ START
 | `main.py` | Herbie | Start-up, login loop, role menus, logout |
 | `storage.py` | Herbie | Loading and saving every JSON file, seed data |
 | `users.py` | Herbie | `User` base class with `Admin`, `Patient` and `MHWP` subclasses |
-| `admin.py` | Member 2 | Admin features |
-| `validation.py` | Member 3 | Input helpers, validators, custom exceptions, `MOODS` and `CONDITIONS` |
-| `wellbeing.py` | Member 3 | Patient details, mood, journal, meditation search and its catalogue |
-| `appointments.py` | Member 4 | Bookings, calendars, emails and the inbox |
-| `records.py` | Member 5 | Patient records, MHWP dashboard, mood chart |
+| `admin.py` | Nathan | Admin features |
+| `validation.py` | Haytham | Input helpers, validators, custom exceptions, `MOODS` and `CONDITIONS` |
+| `wellbeing.py` | Haytham | Patient details, mood, journal, meditation search and its catalogue |
+| `appointments.py` | Yuhan | Bookings, calendars, emails and the inbox |
+| `records.py` | Danny | Patient records, MHWP dashboard, mood chart |
 
 ### Data
 
@@ -87,7 +87,7 @@ Defined once in `validation.py` and imported everywhere. Never retype them.
 | Constant | Holds |
 |---|---|
 | `MOODS` | Six levels, best first: 6 Dark green (very good), 5 Light green (good), 4 Yellow (okay), 3 Orange (low), 2 Red (bad), 1 Dark red (very bad) |
-| `CONDITIONS` | The predefined list, agreed with Member 5: e.g. Anxiety, Depression, Bipolar disorder, OCD, PTSD, Panic disorder, Eating disorder, Insomnia, ADHD, Schizophrenia |
+| `CONDITIONS` | The predefined list, agreed with Danny: e.g. Anxiety, Depression, Bipolar disorder, OCD, PTSD, Panic disorder, Eating disorder, Insomnia, ADHD, Schizophrenia |
 | `SLOT_TIMES` | `09:00` to `16:00`, one-hour slots, Monday to Friday |
 
 ## Code interface
@@ -100,17 +100,17 @@ Only functions called by someone else are listed; internal helpers are up to the
 |---|---|---|---|
 | `load(name)` | Herbie | File name, e.g. `"bookings"` | That file's data |
 | `save(name, data)` | Herbie | File name, data | Writes `data/<name>.json` safely (temporary file, then `os.replace`) |
-| `ask_menu(options)` | Member 3 | List of option names | The chosen number; `0` means back |
-| `ask_name`, `ask_email`, `ask_date`, `ask_time`, `ask_text` | Member 3 | Prompt | A valid value, or `None` if the user typed `0` to go back |
-| `ask_mood()`, `ask_condition()` | Member 3 | | A score from `MOODS`, a name from `CONDITIONS`, or `None` |
-| `bookings_for(username, status=None, week_of=None)` | Member 4 | Patient or MHWP username, optional filters | Matching bookings, sorted by date and time |
-| `send_email(to, subject, body)` | Member 4 | Recipient's username | Adds it to their inbox and to `data/outbox/` |
-| `cancel_bookings_for(username, reason)` | Member 4 | Username | Cancels their future bookings and emails both people |
-| `remove_wellbeing_for(username)` | Member 3 | Patient username | Deletes their moods and journal |
-| `remove_record_for(username)` | Member 5 | Patient username | Deletes their record |
-| `mood_chart(username)` | Member 5 | Patient username | The 14-day chart as text |
+| `ask_menu(options)` | Haytham | List of option names | The chosen number; `0` means back |
+| `ask_name`, `ask_email`, `ask_date`, `ask_time`, `ask_text` | Haytham | Prompt | A valid value, or `None` if the user typed `0` to go back |
+| `ask_mood()`, `ask_condition()` | Haytham | | A score from `MOODS`, a name from `CONDITIONS`, or `None` |
+| `bookings_for(username, status=None, week_of=None)` | Yuhan | Patient or MHWP username, optional filters | Matching bookings, sorted by date and time |
+| `send_email(to, subject, body)` | Yuhan | Recipient's username | Adds it to their inbox and to `data/outbox/` |
+| `cancel_bookings_for(username, reason)` | Yuhan | Username | Cancels their future bookings and emails both people |
+| `remove_wellbeing_for(username)` | Haytham | Patient username | Deletes their moods and journal |
+| `remove_record_for(username)` | Danny | Patient username | Deletes their record |
+| `mood_chart(username)` | Danny | Patient username | The 14-day chart as text |
 
-Member 2's delete and reallocate call `cancel_bookings_for` and the `remove_..._for` functions, so each owner keeps control of their own data.
+Nathan's delete and reallocate call `cancel_bookings_for` and the `remove_..._for` functions, so each owner keeps control of their own data.
 
 ## Behaviour
 
