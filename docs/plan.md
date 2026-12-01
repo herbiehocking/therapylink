@@ -4,6 +4,19 @@
 
 We build the required features first. Extra features only start once every core feature is merged and tested.
 
+## Decisions
+
+*Proposed, for the group to agree. Details are in [`architecture.md`](architecture.md).
+
+| Decision | Proposal |
+|---|---|
+| Interface | Command line first; a front end may come later |
+| Storage | JSON files, created with the seed users on first run |
+| Logins | `admin`, `patient1`, `mhwp1`, ..., all with an empty password |
+| Email | Simulated in-app inbox (checking with the TA) |
+| Mood chart | Text chart in the terminal, last 14 days |
+| Libraries | Standard library; NumPy and Pandas only where they help; Python 3.13 |
+
 ## Marks
 
 | Band | What it takes |

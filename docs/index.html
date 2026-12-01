@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TherapyLink</title>
+<meta name="description" content="Team plan, architecture and behaviour rules for the COMP0066 TherapyLink group project, rendered from the repo's Markdown.">
+<style>
+:root{
+  --bg:#f7f8fc;--card:#fff;--ink:#21263b;--muted:#657088;--line:#e1e5ee;
+  --purple:#6b5cd4;--lav:#f0edff;--teal:#138f8e;--gold:#ba7525;
+  --code-bg:#f1f2f7;--th-bg:#f0effa;--th-ink:#45436d;
+  --note-bg:#fff8ef;--note-ink:#80531e;--good-bg:#eefaf9;--good-ink:#146d6d;
+  --arch-bg:#1d2340;--arch-ink:#e9ecff;--shadow:#24305608;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12141f;--card:#1b1e2d;--ink:#e6e8f2;--muted:#9aa3bb;--line:#2c3145;
+    --purple:#8b7ef0;--lav:#2a2550;--teal:#3cc0bf;--gold:#e0a35a;
+    --code-bg:#262a3d;--th-bg:#242845;--th-ink:#c9c6f2;
+    --note-bg:#2d2416;--note-ink:#f0c890;--good-bg:#132c2c;--good-ink:#8fe0df;
+    --arch-bg:#0d1020;--arch-ink:#e9ecff;--shadow:#0000;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#12141f;--card:#1b1e2d;--ink:#e6e8f2;--muted:#9aa3bb;--line:#2c3145;
+  --purple:#8b7ef0;--lav:#2a2550;--teal:#3cc0bf;--gold:#e0a35a;
+  --code-bg:#262a3d;--th-bg:#242845;--th-ink:#c9c6f2;
+  --note-bg:#2d2416;--note-ink:#f0c890;--good-bg:#132c2c;--good-ink:#8fe0df;
+  --arch-bg:#0d1020;--arch-ink:#e9ecff;--shadow:#0000;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:var(--purple)}
+header{background:linear-gradient(115deg,#30286b,#6355ad 70%,#8885bf);color:#fff;padding:44px max(16px,calc((100vw - 1120px)/2)) 35px}
+.eyebrow{font-size:12px;letter-spacing:.13em;font-weight:750;text-transform:uppercase;color:#d9d3ff}
+h1{font-size:clamp(27px,4vw,44px);line-height:1.15;margin:12px 0}
+header p{max-width:770px;color:#e7e3fc;font-size:16px;margin:0}
+.meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.pill{background:#ffffff25;border:1px solid #ffffff35;border-radius:30px;padding:6px 12px;font:inherit;font-size:12px;color:#fff;text-decoration:none;cursor:pointer}
+.pill:hover{background:#ffffff40}
+main{max-width:1120px;margin:0 auto;padding:26px 16px 80px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.tabs{display:flex;flex-wrap:wrap;gap:7px}
+.tab{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:9px;padding:9px 13px;font-weight:650;text-decoration:none;color:var(--muted)}
+.tab.active{background:var(--purple);border-color:var(--purple);color:#fff}
+.tab:hover{filter:brightness(.96)}
+.panel{display:none}.panel.active{display:block}
+.section-h{font-size:23px;margin:28px 0 10px}
+.panel>div>.section-h:first-child{margin-top:4px}
+.sub{color:var(--muted);margin:0 0 16px;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:5px 0 8px}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:16px}
+.metric>strong{display:block;font-size:28px;color:var(--purple);line-height:1.2}
+.metric span strong{color:var(--ink)}
+.metric:has(span strong){border-color:var(--purple)}
+.metric span{font-size:12px;color:var(--muted)}
+.people{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}
+.person,.box{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 15px var(--shadow)}
+.person{padding:19px;border-top:4px solid var(--purple)}
+.person:nth-child(2){border-top-color:#257fb7}.person:nth-child(3){border-top-color:#1a9a88}
+.person:nth-child(4){border-top-color:#d68d3c}.person:nth-child(5){border-top-color:#ae67ae}.person:nth-child(6){border-top-color:#61749f}
+.person h3{margin:2px 0 8px;font-size:18px}
+.role{color:var(--muted);font-size:12px;letter-spacing:.07em;font-weight:800;text-transform:uppercase}
+.person .desc{font-size:13px;color:var(--muted)}
+.person ul{padding-left:18px;font-size:13.5px}.person li{margin-bottom:6px}
+.box{padding:18px 20px;margin:12px 0}
+.box>h3:first-child{margin:0 0 8px;font-size:17px}
+.boxes{display:grid;grid-template-columns:repeat(2,1fr);gap:0 16px}
+code{background:var(--code-bg);border-radius:5px;padding:2px 5px;font:12.5px ui-monospace,SFMono-Regular,Consolas,monospace}
+pre{background:var(--arch-bg);color:var(--arch-ink);padding:18px 20px;border-radius:12px;overflow:auto;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+pre code{background:none;padding:0;color:inherit;font:inherit}
+.note{border-left:4px solid var(--gold);background:var(--note-bg);color:var(--note-ink);border-radius:7px;padding:12px 15px;margin:14px 0 4px;font-size:13px}
+.note.good{border-left-color:var(--teal);background:var(--good-bg);color:var(--good-ink)}
+.note code{background:#0000000f}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card);margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:11px 13px;vertical-align:top;border-bottom:1px solid var(--line)}
+th{background:var(--th-bg);font-weight:750;color:var(--th-ink)}
+tr:last-child td{border-bottom:none}
+td code{white-space:nowrap}
+.footerinfo{margin-top:30px;font-size:12px;color:var(--muted)}
+.error{color:var(--note-ink);background:var(--note-bg);padding:14px;border-radius:9px}
+@media(max-width:870px){.people,.boxes{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:580px){header{padding:30px 16px}td code{white-space:normal}.metrics{grid-template-columns:1fr}}
+@media print{
+  header{background:#fff!important;color:#222;padding:12px 0}.eyebrow,header p{color:#333!important}
+  .toolbar,.meta{display:none!important}main{padding:0}body{background:#fff}
+  .panel{display:block!important;break-before:page}.person,.box,.metric{break-inside:avoid}
+  pre{background:#f1f1f1;color:#111;white-space:pre-wrap}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">UCL · COMP0066 · Group Project 2026</div>
+  <h1>TherapyLink</h1>
+  <p id="intro">A command-line mental health management system for patients, practitioners and an admin.</p>
+  <div class="meta">
+    <a class="pill" href="https://github.com/herbiehocking/therapylink">GitHub repo</a>
+    <a class="pill" href="https://github.com/herbiehocking/therapylink/issues">Issues</a>
+    <button class="pill" onclick="window.print()">Print / PDF</button>
+  </div>
+</header>
+<main>
+  <div class="toolbar">
+    <nav class="tabs" id="tabs" aria-label="Sections"></nav>
+  </div>
+  <div id="panels"></div>
+  <p class="footerinfo">Rendered live from the Markdown in the repo (<code>README.md</code> and <code>docs/</code>): edit those files to change this page. <span id="updated"></span></p>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+const REPO = 'https://github.com/herbiehocking/therapylink';
+const RAW = 'https://raw.githubusercontent.com/herbiehocking/therapylink/main/';   // README sits outside docs/, which Pages publishes
+// Each tab is a Markdown file, or a slice of one (split at a heading).
+const TABS = [
+  {id: 'overview',     label: 'Overview',     src: RAW + 'README.md',      group: 'h2'},
+  {id: 'plan',         label: 'Plan',         src: 'plan.md',              group: 'h3'},
+  {id: 'architecture', label: 'Architecture', src: 'architecture.md',      group: 'h3', until: '\n## Behaviour'},
+  {id: 'behaviour',    label: 'Behaviour',    src: 'architecture.md',      group: 'h3', from: '\n## Behaviour'},
+];
+const DOC_TAB = {'README': 'overview', 'plan': 'plan', 'architecture': 'architecture'};
+const files = {};
+const getFile = src => files[src] ||= fetch(src, {cache: 'no-cache'}).then(r => {
+  if (!r.ok) throw new Error(src + ': ' + r.status);
+  return r.text();
+});
+
+function sliceMarkdown(md, tab) {
+  if (tab.until && md.includes(tab.until)) md = md.slice(0, md.indexOf(tab.until));
+  if (tab.from && md.includes(tab.from)) md = md.slice(md.indexOf(tab.from));
+  md = md.replace(/^# .*\n/, '');                                   // the tab names the doc
+  if (tab.id === 'overview') {
+    const intro = md.match(/^\s*\n?([^\n#*][^\n]+)\n/);
+    if (intro) { document.getElementById('intro').textContent = intro[1]; md = md.replace(intro[0], ''); }
+    md = md.replace(/^\*\*Docs site:\*\*.*\n/m, '')                 // this page
+           .replace(/## Docs\n[\s\S]*?(?=\n## )/, '');              // the tabs replace the docs list
+  }
+  return md;
+}
+
+function rewriteLinks(root) {
+  root.querySelectorAll('a[href]').forEach(a => {
+    const href = a.getAttribute('href');
+    const doc = href.match(/(?:^|\/)(README|plan|architecture)\.md(?:#.*)?$/);
+    if (doc) a.href = '#' + DOC_TAB[doc[1]];
+    else if (!/^(https?:|mailto:|#)/.test(href)) a.href = REPO + '/blob/main/' + href.replace(/^\.?\//, '');
+  });
+}
+
+function decorate(root, tab) {
+  root.querySelectorAll('h2').forEach(h => h.classList.add('section-h'));
+  root.querySelectorAll('hr').forEach(h => h.remove());
+  root.querySelectorAll('p').forEach(p => {
+    const t = p.textContent.trim();
+    if (!t && p.querySelector('br')) p.remove();
+    else if (t.startsWith('*')) { p.innerHTML = p.innerHTML.replace(/^\s*\*/, ''); p.className = 'sub'; }
+  });
+  root.querySelectorAll('table').forEach(t => {
+    const w = document.createElement('div'); w.className = 'tablewrap';
+    t.replaceWith(w); w.appendChild(t);
+  });
+  marksToTiles(root);
+  groupSections(root, tab.group);
+  rewriteLinks(root);
+}
+
+// The Marks table (band, what it takes) becomes a row of tiles.
+function marksToTiles(root) {
+  const h = [...root.querySelectorAll('h2')].find(h => h.textContent.trim() === 'Marks');
+  const wrap = h && h.nextElementSibling;
+  if (!wrap || !wrap.classList.contains('tablewrap')) return;
+  const rows = [...wrap.querySelectorAll('tbody tr')].map(r => [...r.cells]);
+  const tiles = document.createElement('div'); tiles.className = 'metrics';
+  rows.forEach(c => {
+    const d = document.createElement('div'); d.className = 'metric';
+    d.innerHTML = `<strong>${c[0].textContent.trim()}</strong><span>${c[1].innerHTML}</span>`;
+    tiles.appendChild(d);
+  });
+  wrap.replaceWith(tiles);
+}
+
+// Each section under a heading becomes a card; "Name: Role (n%)" headings (e.g. "Member 2: Admin (19%)") become person cards.
+function groupSections(root, level) {
+  const kids = [...root.children];
+  let grid = null, card = null;
+  const stop = level === 'h2' ? ['H1', 'H2'] : ['H1', 'H2', 'H3'];
+  for (const el of kids) {
+    if (el.tagName === level.toUpperCase()) {
+      const m = el.textContent.match(/^([\w ]+?): (.+?) \((\d+%)\)$/);
+      const kind = m ? 'person' : 'box';
+      if (!grid || grid.dataset.kind !== kind) {
+        grid = document.createElement('div');
+        grid.className = kind === 'person' ? 'people' : (level === 'h2' ? 'boxes' : '');
+        grid.dataset.kind = kind;
+        el.before(grid);
+      }
+      card = document.createElement('article'); card.className = kind;
+      if (m) {
+        card.innerHTML = `<div class="role">${m[1]} · ${m[3]}</div><h3>${m[2]}</h3>`;
+        el.remove();
+      } else {
+        const h3 = document.createElement('h3'); h3.innerHTML = el.innerHTML;
+        card.appendChild(h3); el.remove();
+      }
+      grid.appendChild(card);
+    } else if (stop.includes(el.tagName)) {
+      card = null; grid = null;
+    } else if (card) {
+      card.appendChild(el);
+    }
+  }
+}
+
+function show(id) {
+  if (!TABS.some(t => t.id === id)) id = TABS[0].id;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.id === id));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === id));
+}
+
+const nav = document.getElementById('tabs'), panels = document.getElementById('panels');
+TABS.forEach((tab, i) => {
+  const a = document.createElement('a');
+  a.className = 'tab'; a.dataset.id = tab.id; a.href = '#' + tab.id;
+  a.textContent = String(i + 1).padStart(2, '0') + ' ' + tab.label;
+  nav.appendChild(a);
+  const section = document.createElement('section');
+  section.className = 'panel'; section.id = tab.id;
+  section.innerHTML = '<p class="sub">Loading…</p>';
+  panels.appendChild(section);
+  getFile(tab.src).then(md => {
+    const div = document.createElement('div');
+    div.innerHTML = marked.parse(sliceMarkdown(md, tab));
+    decorate(div, tab);
+    section.replaceChildren(div);
+  }).catch(err => {
+    section.innerHTML = `<p class="error">Could not load ${tab.src.replace(RAW, '')} (${err.message}). Open this page through a web server, not as a file.</p>`;
+  });
+});
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1));
+
+// "Last updated" from the latest commit touching the docs (best effort).
+fetch('https://api.github.com/repos/herbiehocking/therapylink/commits?per_page=1&path=docs')
+  .then(r => r.ok ? r.json() : [])
+  .then(c => { if (c[0]) document.getElementById('updated').textContent =
+    'Docs last changed ' + new Date(c[0].commit.committer.date).toLocaleDateString('en-GB', {day: 'numeric', month: 'short', year: 'numeric'}) + '.'; })
+  .catch(() => {});
+</script>
+</body>
+</html>
