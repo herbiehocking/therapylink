@@ -21,13 +21,15 @@ def ask_text(prompt):
         else:
             return text
 
-def ask_name(prompt):
+def ask_name(prompt, allow_empty=False):
     while True:
         name = input(prompt).strip()
         formatted_name = name.replace("-", "").replace(" ", "").replace("'", "")
         if name == "0":
             return None
-        elif name == "":
+        elif name == "" and allow_empty == True:
+            return ""
+        elif name == "" and allow_empty == False:
             print ("The text field cannot be empty. Please try again.")
         elif len(name) < 2 or len(name) > 30:
             print ("Your name must be between 2 and 30 characters. Please try again.")
@@ -36,12 +38,14 @@ def ask_name(prompt):
         else:
             print ("Your name can only include letters, spaces, hyphens, and apostrophes. Please try again.")
 
-def ask_email(prompt):
+def ask_email(prompt, allow_empty=False):
     while True:
         email = input(prompt).strip()
         if email == "0":
             return None
-        elif email == "":
+        elif email == "" and allow_empty == True:
+            return ""
+        elif email == "" and allow_empty == False:
             print ("The text field cannot be empty. Please try again.")
         elif email.count("@") != 1:
             print ("Your email must have exactly one '@'.")
