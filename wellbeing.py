@@ -1,0 +1,172 @@
+import webbrowser
+from storage import load, save
+from datetime import date, datetime
+from validation import ask_name, ask_email, ask_text, ask_menu, ask_mood
+MEDITATIONS = [
+    {
+        "title": "Mindfulness of Breath",
+        "keywords": "breathing mindfulness relaxation",
+        "url": "https://www.freemindfulness.org/mindfulness-of-breath"
+    },
+    {
+        "title": "Body Scan",
+        "keywords": "body, relaxation, mindfulness",
+        "url": "https://insighttimer.com/raysrhythm/guided-meditations/body-scan-for-complete-relaxation"
+    },
+    {
+        "title": "Five Minutes to Peace",
+        "keywords": "stress, anxiety, relaxation",
+        "url": "https://insighttimer.com/amyash/guided-meditations/five-minutes-to-peace"
+    },
+    {
+        "title": "Calm and Relaxing Sleep",
+        "keywords": "sleep, relaxation",
+        "url": "https://insighttimer.com/oliverjamesjenkin/guided-meditations/calm-and-relaxing-sleep"
+    },
+    {
+        "title": "5 Minute Grounding Practice",
+        "keywords": "grounding, stress, breathing",
+        "url": "https://insighttimer.com/mattalbury/guided-meditations/5-minute-grounding-practice"
+    },
+    {
+        "title": "Progressive Muscle Relaxation",
+        "keywords": "muscle tension physical relaxation stress relief",
+        "url": "https://insighttimer.com/vickyeqyoga/guided-meditations/progressive-muscle-relaxation-30"
+    }
+
+
+
+]
+
+
+def edit_details(user, fields):
+    print("Press Enter to keep the current value for this field.")
+    print("Press 0 to cancel.")
+    changes = {}
+    for field in fields:
+        current_value = getattr(user, field)
+        if field == "first_name" or field == "last_name":
+            new_value = ask_name(f"{field} [{current_value}]: ", allow_empty=True)
+        else:
+            new_value = ask_email(f"{field} [{current_value}]: ", allow_empty=True)
+        if new_value is None:
+            print("Your changes have been cancelled.")
+            return
+        if new_value != "":
+            changes[field] = new_value
+    for field, value in changes.items():
+            setattr(user, field, value)
+    users = load("users")
+    users[user.username] = user.to_dict()
+    save("users", users)
+    print("Your details have been updated successfully.")
+def remove_wellbeing_for(username):
+    moods = load("moods")
+    journals = load("journals")
+    kept_moods = []
+    kept_journals = []
+    for mood in moods:
+        if mood["patient"] != username:
+            kept_moods.append(mood)
+    for journal in journals:
+        if journal["patient"] != username:
+            kept_journals.append(journal)
+    save("moods", kept_moods)
+    save("journals", kept_journals)
+def record_mood(user):
+    moods = load("moods")
+    today = date.today().isoformat()
+    score = ask_mood()
+    if score is None:
+        return
+    else:
+       comment = input("Write an optional comment to describe your mood, or press Enter if you wish not to, or press 0 to cancel.").strip()
+       if comment == "0":
+            return
+       new_mood = {
+           "patient": user.username,
+           "date": today,
+           "score": score,
+           "comment": comment}
+       for mood in moods:
+           if mood["patient"] == user.username and mood["date"] == today:
+               print("You have already recorded a mood for today. Please select whether you would like to replace it.")
+               choice = ask_menu(["Replace existing mood", "Keep existing mood"])
+               if choice != 1:
+                   return
+               else:
+                   moods.remove(mood)
+                   break
+       moods.append(new_mood)
+       save ("moods", moods)
+       print ("Your mood has been saved.")
+def write_journal(user):
+    journals = load("journals")
+    timestamp = datetime.now().isoformat(timespec="seconds")
+    journal_entry = ask_text("Please enter your journal entry: ")
+    if journal_entry is None:
+        return
+    new_journal = {
+        "patient": user.username,
+        "timestamp": timestamp,
+        "text": journal_entry}
+    journals.append(new_journal)
+    save ("journals", journals)
+    print ("Your journal entry has been saved.")
+def view_journals(user):
+    journals = load("journals")
+    found = False
+    for journal in journals:
+        if journal["patient"] == user.username:
+            found = True
+            print(journal["timestamp"])
+            print(journal["text"])
+            print()
+    if found == False:
+            print("You have no journal entries.")
+def search_meditation():
+    keyword = ask_text("Please enter a keyword to search for meditation exercises: ")
+    if keyword is None:
+        return
+    keyword = keyword.lower()
+    results = []
+    for meditation in MEDITATIONS:
+        if keyword in meditation["keywords"].lower() or keyword in meditation["title"].lower():
+            results.append(meditation)
+    if len(results) == 0:
+        print("No matching meditation exercises found.")
+        return
+    titles = []
+    for meditation in results:
+        titles.append(meditation["title"])
+    choice = ask_menu(titles)
+    if choice == 0:
+        return
+    url = results[choice - 1]["url"]
+    print(url)
+    webbrowser.open(url)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
