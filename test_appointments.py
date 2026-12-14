@@ -163,6 +163,49 @@ class AppointmentTests(unittest.TestCase):
         self.assertEqual(appointments.bookings_for("patient1"), [])
         self.assertEqual(appointments.emails_for("patient1"), [])
 
+    # -- who may book and inbox --------------------------------------------
+
+    def _seed_users(self):
+        appointments._save("users", {
+            "patient1": {"role": "patient", "mhwp": "mhwp1"},
+            "patient2": {"role": "patient", "mhwp": None},
+            "patient3": {"role": "patient", "mhwp": "mhwp9"},
+            "mhwp1": {"role": "mhwp", "disabled": False},
+            "mhwp9": {"role": "mhwp", "disabled": True},
+            "admin": {"role": "admin"},
+        })
+
+    def test_check_can_book_returns_mhwp(self):
+        self._seed_users()
+        self.assertEqual(appointments.check_can_book("patient1"), "mhwp1")
+
+    def test_check_can_book_unallocated(self):
+        self._seed_users()
+        with self.assertRaises(appointments.ValidationError):
+            appointments.check_can_book("patient2")
+
+    def test_check_can_book_disabled_mhwp(self):
+        self._seed_users()
+        with self.assertRaises(appointments.ValidationError):
+            appointments.check_can_book("patient3")
+
+    def test_check_can_book_not_patient(self):
+        self._seed_users()
+        with self.assertRaises(appointments.ValidationError):
+            appointments.check_can_book("admin")
+
+    def test_mark_read(self):
+        e = appointments.send_email("patient1", "Hi", "body")
+        appointments.mark_read(e["id"])
+        self.assertTrue(appointments.load_emails()[0]["read"])
+
+    def test_emails_for_unread_first(self):
+        a = appointments.send_email("patient1", "read", "a")
+        b = appointments.send_email("patient1", "unread", "b")
+        appointments.mark_read(a["id"])
+        emails = appointments.emails_for("patient1")
+        self.assertEqual([e["read"] for e in emails], [False, True])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

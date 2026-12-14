@@ -2,10 +2,10 @@ import json
 import os
 from datetime import date, datetime, timedelta
 
-# Bookable one-hour slot start times
+# Bookable time slots
 SLOT_TIMES = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"]
 
-# Booking statuses
+# Three booking states
 REQUESTED = "requested"
 CONFIRMED = "confirmed"
 CANCELLED = "cancelled"
@@ -13,9 +13,9 @@ CANCELLED = "cancelled"
 # How many weeks ahead a booking can be made
 MAX_WEEKS_AHEAD = 4
 
-_DATE_IN = "%d/%m/%Y"  # user input format,  08/12/2026
-_DATE_OUT = "%Y-%m-%d"  # storage format,  2026-12-08
-_TIMESTAMP = "%Y-%m-%dT%H:%M:%S"  # email timestamp format
+_DATE_IN = "%d/%m/%Y"  # User input format: 08/12/2026
+_DATE_OUT = "%Y-%m-%d"  # Storage format: 2026-12-08
+_TIMESTAMP = "%Y-%m-%dT%H:%M:%S"  # Email timestamp
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
@@ -25,7 +25,7 @@ DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 class ValidationError(ValueError):
     """Base for input errors.
 
-    Placeholder until validation.py provides the shared one.
+    Borrowed from elsewhere.
 
     """
 
@@ -49,12 +49,12 @@ def _data_dir():
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
 
 
-# Make sure data/outbox/ exists
+# Ensure the outbox directory exists
 def _ensure_data_dir():
     os.makedirs(os.path.join(_data_dir(), "outbox"), exist_ok=True)
 
 
-# Load a JSON file from data
+# Load JSON data
 def _load(name, default):
     path = os.path.join(_data_dir(), name + ".json")
     if not os.path.exists(path):
@@ -63,7 +63,7 @@ def _load(name, default):
         return json.load(fh)
 
 
-# Save a JSON file safely (temp file, then replace)
+# Save data
 def _save(name, data):
     _ensure_data_dir()
     path = os.path.join(_data_dir(), name + ".json")
@@ -73,7 +73,7 @@ def _save(name, data):
     os.replace(tmp, path)
 
 
-# Load and save wrappers for bookings and emails
+# Read/write wrappers for bookings and emails
 def load_bookings():
     return _load("bookings", [])
 
@@ -90,12 +90,18 @@ def save_emails(emails):
     _save("emails", emails)
 
 
-def _next_id(items):
-    return max((item.get("id", 0) for item in items), default=0) + 1
+def _next_id(name, items):
+    """Next id for ``name`` ("bookings" or "emails"); an id is never reused."""
+    counters = _load("counters", {})
+    biggest = max((item.get("id", 0) for item in items), default=0)
+    new_id = max(counters.get(name, 0), biggest) + 1
+    counters[name] = new_id
+    _save("counters", counters)
+    return new_id
 
 
 # --------------------------------------------------------------------------- #
-# Date and time validation
+# Validation
 # --------------------------------------------------------------------------- #
 
 def _check_booking_date(d):
@@ -104,14 +110,14 @@ def _check_booking_date(d):
     latest = today + timedelta(weeks=MAX_WEEKS_AHEAD)
 
     if d < tomorrow:
-        raise ValidationError("That date is in the past; pick tomorrow or later.")  # reject dates before tomorrow
+        raise ValidationError("That date is in the past; pick tomorrow or later.")  # Reject dates before tomorrow
     if d > latest:
-        raise ValidationError("That date is more than four weeks away.")  # reject dates more than four weeks ahead
+        raise ValidationError("That date is more than four weeks away.")  # Reject dates more than four weeks away
     if d.weekday() >= 5:  # 0-6
-        raise ValidationError("Appointments are Monday to Friday only.")  # reject Saturday and Sunday
+        raise ValidationError("Appointments are Monday to Friday only.")  # Reject weekends
 
 
-# Turn the user's DD/MM/YYYY input into a date
+# Convert user input into a date
 def parse_booking_date(text):
     """Turn ``DD/MM/YYYY`` into a ``date``, or raise ValidationError."""
     try:
@@ -124,12 +130,15 @@ def parse_booking_date(text):
 
 def _parse_stored_date(date_str):
     """Validate an already-stored ``YYYY-MM-DD`` booking date."""
-    d = datetime.strptime(date_str, _DATE_OUT).date()
+    try:
+        d = datetime.strptime(date_str, _DATE_OUT).date()
+    except (ValueError, TypeError):
+        raise ValidationError("Dates must be stored as YYYY-MM-DD.")
     _check_booking_date(d)
     return d
 
 
-# Ask the user for a booking date
+# Ask the user for a date
 def ask_date(prompt="Date (DD/MM/YYYY, 0 to go back): "):
     while True:
         raw = input(prompt).strip()
@@ -153,7 +162,7 @@ def ask_time(prompt="Time (HH:MM, 0 to go back): "):
         print("Pick a slot from " + ", ".join(SLOT_TIMES) + ".")
 
 
-# Format a stored date for display
+# Format a date for display
 def format_date(date_str):
     """``YYYY-MM-DD`` -> ``Mon 07 Dec 2026``."""
     d = datetime.strptime(date_str, _DATE_OUT).date()
@@ -172,14 +181,14 @@ def _find_booking(bookings, booking_id):
     return None
 
 
-# Patient requests a booking
+# Request a booking
 def request_booking(patient, mhwp, date_str, time_str):
-    _parse_stored_date(date_str)  # check the date is valid and in range
-    if time_str not in SLOT_TIMES: # check the time is a valid slot
+    _parse_stored_date(date_str)  # Validate the date format
+    if time_str not in SLOT_TIMES:  # Validate the time slot
         raise ValidationError("Pick a slot from " + ", ".join(SLOT_TIMES) + ".")
 
-    bookings = load_bookings()  # load existing bookings
-    for b in bookings:  # refuse if the slot is already requested or confirmed
+    bookings = load_bookings()  # Load existing bookings
+    for b in bookings:  # Reject if an active booking already exists
         if (b["mhwp"] == mhwp and b["date"] == date_str
                 and b["time"] == time_str
                 and b["status"] in (REQUESTED, CONFIRMED)):
@@ -189,7 +198,7 @@ def request_booking(patient, mhwp, date_str, time_str):
             )
 
     booking = {
-        "id": _next_id(bookings),
+        "id": _next_id("bookings", bookings),
         "patient": patient,
         "mhwp": mhwp,
         "date": date_str,
@@ -202,7 +211,7 @@ def request_booking(patient, mhwp, date_str, time_str):
     return booking
 
 
-# MHWP confirms a booking; email both people
+# Confirm a booking and send email
 def confirm_booking(booking_id, by):
     bookings = load_bookings()
     b = _find_booking(bookings, booking_id)
@@ -216,7 +225,7 @@ def confirm_booking(booking_id, by):
     b["status"] = CONFIRMED
     save_bookings(bookings)
 
-    # Email both the patient and the MHWP
+    # Send email
     _email_both(b, "Appointment confirmed",
                 lambda other, bk: (
                     f"Your appointment with {other} on "
@@ -239,7 +248,7 @@ def cancel_booking(booking_id, by, reason=""):
     b["cancelled_by"] = by
     save_bookings(bookings)
 
-    # Email both the patient and the MHWP
+    # Send email
     _email_both(b, "Appointment cancelled",
                 lambda other, bk: (
                         f"Your appointment with {other} on "
@@ -250,13 +259,13 @@ def cancel_booking(booking_id, by, reason=""):
 
 
 # --------------------------------------------------------------------------- #
-# Email
+# Email sending
 # --------------------------------------------------------------------------- #
 
 def send_email(to, subject, body):
     emails = load_emails()
     email = {
-        "id": _next_id(emails),
+        "id": _next_id("emails", emails),
         "to": to,
         "subject": subject,
         "body": body,
@@ -276,10 +285,11 @@ def send_email(to, subject, body):
 def emails_for(username):
     emails = [e for e in load_emails() if e["to"] == username]
     emails.sort(key=lambda e: e["timestamp"], reverse=True)
+    emails.sort(key=lambda e: e["read"])  # unread first
     return emails
 
 
-# Send an email to both the patient and the MHWP
+# Send to both the patient and the MHWP
 def _email_both(booking, subject, body_for):
 
     for recipient in (booking["patient"], booking["mhwp"]):
@@ -288,16 +298,16 @@ def _email_both(booking, subject, body_for):
 
 
 # --------------------------------------------------------------------------- #
-# Shared helpers used by other modules
+# Other utilities
 # --------------------------------------------------------------------------- #
 
-# Monday of the week containing day
+# Monday of the week containing the given day
 def _monday_of(day):
     """Monday of the week containing ``day`` (a date)."""
     return day - timedelta(days=day.weekday())
 
 
-# All bookings for a patient or MHWP, with optional filters
+# List all of a user's bookings
 def bookings_for(username, status=None, week_of=None):
     bookings = load_bookings()
     result = []
@@ -316,7 +326,7 @@ def bookings_for(username, status=None, week_of=None):
     return result
 
 
-# Cancel a user's future bookings and email both people
+# Cancel all of a user's upcoming bookings
 def cancel_bookings_for(username, reason=""):
     bookings = load_bookings()
     today = date.today().isoformat()
@@ -341,7 +351,7 @@ def cancel_bookings_for(username, reason=""):
     return cancelled
 
 
-# Delete all of a user's bookings and their inbox
+# Remove all of a user's bookings and emails
 def remove_appointments_for(username):
     bookings = load_bookings()
     save_bookings([b for b in bookings
@@ -352,7 +362,7 @@ def remove_appointments_for(username):
 
 
 # --------------------------------------------------------------------------- #
-# Text calender
+# Print calendar
 # --------------------------------------------------------------------------- #
 
 def calendar_text(username, week_of=None):
@@ -369,11 +379,215 @@ def calendar_text(username, week_of=None):
         for slot in SLOT_TIMES:
             state = "free"
             for b in bookings:
-                if b["date"] == day_str and b["time"] == slot:
+                if (b["date"] == day_str and b["time"] == slot
+                        and b["status"] != CANCELLED):
                     state = b["status"]
                     break
             lines.append(f"  {slot}  {state}")
     return "\n".join(lines)
+
+
+# --------------------------------------------------------------------------- #
+# Who may book & interactive menus
+# --------------------------------------------------------------------------- #
+
+def check_can_book(patient):
+    """Return the patient's MHWP username, or raise ValidationError.
+
+    Rejects (with a reason) when the user is not a patient, has no MHWP
+    allocated, or whose MHWP is disabled.
+
+    """
+    users = _load("users", {})
+    user = users.get(patient)
+    if user is None or user.get("role") != "patient":
+        raise ValidationError("Only a patient can book an appointment.")
+    mhwp = user.get("mhwp")
+    if not mhwp:
+        raise ValidationError("You have no MHWP allocated; contact the admin.")
+    mhwp_user = users.get(mhwp)
+    if mhwp_user is None or mhwp_user.get("disabled"):
+        raise ValidationError("Your MHWP is unavailable; contact the admin.")
+    return mhwp
+
+
+def mark_read(email_id):
+    """Mark one email as read; raise ValidationError if there is no such id."""
+    emails = load_emails()
+    for e in emails:
+        if e.get("id") == email_id:
+            e["read"] = True
+            save_emails(emails)
+            return e
+    raise ValidationError("No email with that id.")
+
+
+def inbox_menu(username):
+    """Show the inbox; ``*`` marks unread. Reading an email marks it read."""
+    while True:
+        emails = emails_for(username)
+        if not emails:
+            print("\nYour inbox is empty.")
+            return
+        print("\nInbox:")
+        for i, e in enumerate(emails, 1):
+            mark = "*" if not e["read"] else " "
+            print(f"{i}. {mark} {e['subject']}  ({e['timestamp']})")
+        print("0. Back")
+        raw = input("Choose an email to read, or 0: ").strip()
+        if raw == "0":
+            return
+        try:
+            e = emails[int(raw) - 1]
+        except (ValueError, IndexError):
+            print("Choose a number from the list.")
+            continue
+        mark_read(e["id"])
+        print(f"\nSubject: {e['subject']}")
+        print(f"Received: {e['timestamp']}")
+        print(e["body"])
+
+
+def patient_appointments_menu(username):
+    """Patient menu: book, view & cancel, inbox."""
+    while True:
+        print("\nAppointments")
+        print("1. Book an appointment")
+        print("2. My appointments")
+        print("3. Inbox")
+        print("0. Back")
+        choice = input("Choose an option: ").strip()
+
+        if choice == "0":
+            return
+        if choice == "1":
+            try:
+                mhwp = check_can_book(username)
+            except ValidationError as exc:
+                print(exc)
+                continue
+            print("\n" + calendar_text(mhwp))
+            d = ask_date()
+            if d is None:
+                continue
+            t = ask_time()
+            if t is None:
+                continue
+            try:
+                booking = request_booking(username, mhwp, d, t)
+                print(f"Requested appointment #{booking['id']} on "
+                      f"{format_date(d)} at {t}.")
+            except ValidationError as exc:
+                print(exc)
+
+        elif choice == "2":
+            active = [b for b in bookings_for(username)
+                      if b["status"] in (REQUESTED, CONFIRMED)]
+            if not active:
+                print("\nYou have no upcoming appointments.")
+                continue
+            print("\nYour appointments:")
+            for i, b in enumerate(active, 1):
+                print(f"{i}. #{b['id']} {format_date(b['date'])} {b['time']} "
+                      f"with {b['mhwp']} ({b['status']})")
+            print("0. Back")
+            raw = input("Choose an appointment to cancel, or 0: ").strip()
+            if raw == "0":
+                continue
+            try:
+                b = active[int(raw) - 1]
+            except (ValueError, IndexError):
+                print("Choose a number from the list.")
+                continue
+            reason = input("Reason for cancelling (optional): ").strip()
+            try:
+                cancel_booking(b["id"], username, reason)
+                print("Appointment cancelled.")
+            except ValidationError as exc:
+                print(exc)
+
+        elif choice == "3":
+            inbox_menu(username)
+        else:
+            print("Choose a number from the menu.")
+
+
+def mhwp_appointments_menu(username):
+    """MHWP menu: calendar, requests, confirmed, inbox."""
+    while True:
+        print("\nAppointments")
+        print("1. My calendar")
+        print("2. Appointment requests")
+        print("3. Confirmed appointments")
+        print("4. Inbox")
+        print("0. Back")
+        choice = input("Choose an option: ").strip()
+
+        if choice == "0":
+            return
+        if choice == "1":
+            print("\n" + calendar_text(username))
+
+        elif choice == "2":
+            requests = bookings_for(username, status=REQUESTED)
+            if not requests:
+                print("\nNo appointment requests.")
+                continue
+            print("\nRequests:")
+            for i, b in enumerate(requests, 1):
+                print(f"{i}. #{b['id']} {format_date(b['date'])} {b['time']} "
+                      f"with {b['patient']}")
+            print("0. Back")
+            raw = input("Choose a request, or 0: ").strip()
+            if raw == "0":
+                continue
+            try:
+                b = requests[int(raw) - 1]
+            except (ValueError, IndexError):
+                print("Choose a number from the list.")
+                continue
+            answer = input("Confirm (y) or cancel (n)? ").strip().lower()
+            try:
+                if answer in ("y", "yes"):
+                    confirm_booking(b["id"], username)
+                    print("Appointment confirmed.")
+                elif answer in ("n", "no"):
+                    cancel_booking(b["id"], username)
+                    print("Request cancelled.")
+                else:
+                    print("Type y or n.")
+            except ValidationError as exc:
+                print(exc)
+
+        elif choice == "3":
+            confirmed = bookings_for(username, status=CONFIRMED)
+            if not confirmed:
+                print("\nNo confirmed appointments.")
+                continue
+            print("\nConfirmed appointments:")
+            for i, b in enumerate(confirmed, 1):
+                print(f"{i}. #{b['id']} {format_date(b['date'])} {b['time']} "
+                      f"with {b['patient']}")
+            print("0. Back")
+            raw = input("Choose an appointment to cancel, or 0: ").strip()
+            if raw == "0":
+                continue
+            try:
+                b = confirmed[int(raw) - 1]
+            except (ValueError, IndexError):
+                print("Choose a number from the list.")
+                continue
+            reason = input("Reason for cancelling (optional): ").strip()
+            try:
+                cancel_booking(b["id"], username, reason)
+                print("Appointment cancelled.")
+            except ValidationError as exc:
+                print(exc)
+
+        elif choice == "4":
+            inbox_menu(username)
+        else:
+            print("Choose a number from the menu.")
 
 
 # --------------------------------------------------------------------------- #
@@ -386,19 +600,19 @@ def demo():
     print(calendar_text("mhwp1"))
     print()
 
-    d = ask_date()  # ask for a date
+    d = ask_date()  # Ask the user for a date
     if d is None:
         print("Cancelled.")
         return
-    t = ask_time()  # ask for a time slot
+    t = ask_time()  # Ask for a time slot
     if t is None:
         print("Cancelled.")
         return
 
-    booking = request_booking("patient1", "mhwp1", d, t)  # request the booking
+    booking = request_booking("patient1", "mhwp1", d, t)  # Book
     print(f"\nRequested appointment #{booking['id']} on {format_date(d)} at {t}.\n")
 
-    confirm_booking(booking["id"], "mhwp1")  # simulate the MHWP confirming
+    confirm_booking(booking["id"], "mhwp1")  # Simulate the MHWP accepting
     print("mhwp1 confirmed the appointment.\n")
 
     print("Inboxes after confirmation:")
