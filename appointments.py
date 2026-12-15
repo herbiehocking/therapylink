@@ -181,6 +181,12 @@ def _find_booking(bookings, booking_id):
     return None
 
 
+def _is_upcoming(booking):
+    """True if the appointment has not started yet; past ones can no longer be confirmed or cancelled."""
+    start = datetime.strptime(f"{booking['date']} {booking['time']}", f"{_DATE_OUT} %H:%M")
+    return start > datetime.now()
+
+
 # Request a booking
 def request_booking(patient, mhwp, date_str, time_str):
     _parse_stored_date(date_str)  # Validate the date format
@@ -221,6 +227,8 @@ def confirm_booking(booking_id, by):
         raise ValidationError("Only the MHWP can confirm this appointment.")
     if b["status"] != REQUESTED:
         raise ValidationError("Only a requested appointment can be confirmed.")
+    if not _is_upcoming(b):
+        raise ValidationError("That appointment has already passed.")
 
     b["status"] = CONFIRMED
     save_bookings(bookings)
@@ -243,6 +251,8 @@ def cancel_booking(booking_id, by, reason=""):
         raise ValidationError("Only the patient or the MHWP can cancel this.")
     if b["status"] not in (REQUESTED, CONFIRMED):
         raise ValidationError("That appointment is already cancelled.")
+    if not _is_upcoming(b):
+        raise ValidationError("That appointment has already passed.")
 
     b["status"] = CANCELLED
     b["cancelled_by"] = by
@@ -308,13 +318,15 @@ def _monday_of(day):
 
 
 # List all of a user's bookings
-def bookings_for(username, status=None, week_of=None):
+def bookings_for(username, status=None, week_of=None, upcoming_only=False):
     bookings = load_bookings()
     result = []
     for b in bookings:
         if b["patient"] != username and b["mhwp"] != username:
             continue
         if status is not None and b["status"] != status:
+            continue
+        if upcoming_only and not _is_upcoming(b):
             continue
         if week_of is not None:
             monday = _monday_of(week_of)
@@ -329,11 +341,10 @@ def bookings_for(username, status=None, week_of=None):
 # Cancel all of a user's upcoming bookings
 def cancel_bookings_for(username, reason=""):
     bookings = load_bookings()
-    today = date.today().isoformat()
     cancelled = []
     for b in bookings:
         if (b["patient"] == username or b["mhwp"] == username) \
-                and b["date"] >= today \
+                and _is_upcoming(b) \
                 and b["status"] in (REQUESTED, CONFIRMED):
             b["status"] = CANCELLED
             b["cancelled_by"] = username
@@ -365,25 +376,36 @@ def remove_appointments_for(username):
 # Print calendar
 # --------------------------------------------------------------------------- #
 
-def calendar_text(username, week_of=None):
-    """A text calendar of one week's slots for ``username``, with each status."""
-    week_of = week_of or date.today()
-    monday = _monday_of(week_of)
-    bookings = bookings_for(username)
-    lines = []
-    for offset in range(5):  # Monday..Friday
-        day = monday + timedelta(days=offset)
-        day_str = day.isoformat()
-        lines.append(f"{DAYS[day.weekday()]} {day.day:02d} "
-                     f"{MONTHS[day.month - 1]} {day.year}")
+def _weekdays(start, end):
+    """Yield every Monday-to-Friday date from start to end, inclusive."""
+    day = start
+    while day <= end:
+        if day.weekday() < 5:
+            yield day
+        day += timedelta(days=1)
+
+
+def calendar_text(username):
+    """A grid of an MHWP's slots from today to the last bookable day: . free, R requested, C confirmed, - unavailable."""
+    today = date.today()
+    first_bookable = today + timedelta(days=1)
+    taken = {}  # (date, time) -> "R" or "C", built once instead of searching every booking for every slot
+    for b in bookings_for(username):
+        if b["status"] in (REQUESTED, CONFIRMED):
+            taken[(b["date"], b["time"])] = "R" if b["status"] == REQUESTED else "C"
+
+    lines = ["Key: . free   R requested   C confirmed   - unavailable", "",
+             "            " + "  ".join(slot[:2] for slot in SLOT_TIMES)]
+    for day in _weekdays(today, today + timedelta(weeks=MAX_WEEKS_AHEAD)):
+        if day.weekday() == 0 and day != today:
+            lines.append("")  # a blank line between weeks
+        cells = []
         for slot in SLOT_TIMES:
-            state = "free"
-            for b in bookings:
-                if (b["date"] == day_str and b["time"] == slot
-                        and b["status"] != CANCELLED):
-                    state = b["status"]
-                    break
-            lines.append(f"  {slot}  {state}")
+            mark = taken.get((day.isoformat(), slot))
+            if mark is None:
+                mark = "." if day >= first_bookable else "-"
+            cells.append(mark)
+        lines.append(f"{DAYS[day.weekday()]} {day.day:02d} {MONTHS[day.month - 1]}  " + "   ".join(cells))
     return "\n".join(lines)
 
 
@@ -466,7 +488,8 @@ def patient_appointments_menu(username):
             except ValidationError as exc:
                 print(exc)
                 continue
-            print("\n" + calendar_text(mhwp))
+            print(f"\nYour MHWP's calendar for the next {MAX_WEEKS_AHEAD} weeks:")
+            print(calendar_text(mhwp))
             d = ask_date()
             if d is None:
                 continue
@@ -481,7 +504,7 @@ def patient_appointments_menu(username):
                 print(exc)
 
         elif choice == "2":
-            active = [b for b in bookings_for(username)
+            active = [b for b in bookings_for(username, upcoming_only=True)
                       if b["status"] in (REQUESTED, CONFIRMED)]
             if not active:
                 print("\nYou have no upcoming appointments.")
@@ -526,10 +549,11 @@ def mhwp_appointments_menu(username):
         if choice == "0":
             return
         if choice == "1":
-            print("\n" + calendar_text(username))
+            print(f"\nYour calendar for the next {MAX_WEEKS_AHEAD} weeks:")
+            print(calendar_text(username))
 
         elif choice == "2":
-            requests = bookings_for(username, status=REQUESTED)
+            requests = bookings_for(username, status=REQUESTED, upcoming_only=True)
             if not requests:
                 print("\nNo appointment requests.")
                 continue
@@ -560,7 +584,7 @@ def mhwp_appointments_menu(username):
                 print(exc)
 
         elif choice == "3":
-            confirmed = bookings_for(username, status=CONFIRMED)
+            confirmed = bookings_for(username, status=CONFIRMED, upcoming_only=True)
             if not confirmed:
                 print("\nNo confirmed appointments.")
                 continue
