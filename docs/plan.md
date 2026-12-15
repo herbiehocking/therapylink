@@ -70,7 +70,7 @@ Letters refer to the brief.
 
 ## Getting started
 
-- **Herbie sets up the skeleton and data format first** (users, allocations, bookings, moods, journals, records), with a working stub for every shared function, so everyone builds against the same structure without waiting on anyone.
+- **Herbie sets up the core and data format** (users, allocations, bookings, moods, journals, records), so everyone builds against the same structure; each feature is then wired into the menus as its pull request is merged.
 - **Haytham delivers the input helpers early** (menus, names, emails, text, moods), because every role uses them.
 - **Yuhan shares a "bookings for an MHWP" helper early**, because the admin summary and the MHWP dashboard both read bookings.
 - **Danny writes the test checklist from the brief on day 1** and checks every pull request against it.
@@ -92,10 +92,9 @@ Letters refer to the brief.
 
 ### Herbie: Core app and integration (22%)
 
-- `main.py`: start-up, login loop, logout, and a menu per role that calls everyone's features.
+- `main.py`: start-up, `--help` and `--reset`, login loop, logout, a menu per role that calls everyone's features, and a safety net so no error ever shows a traceback.
 - User classes: a shared `User` base class with `Admin`, `Patient` and `MHWP` subclasses.
-- Working stubs: every shared function in [`architecture.md`](architecture.md) gets a simple placeholder in the skeleton that already works (e.g. `ask_date` is a plain `input()`), so nobody is blocked; each owner replaces their stubs with the real version.
-- Persistence: load everything at start-up, save after every change, create the seed users (`admin`, `patient1` to `patientN`, `mhwp1` to `mhwpN`, empty passwords) if no data exists. File paths are built from the folder `main.py` is in, so the app works whichever folder it is run from.
+- Persistence: load everything at start-up, save after every change, create the sample data (`admin`, `patient1` to `patient6`, `mhwp1` to `mhwp3`, empty passwords) if no data exists, and back up and reset any unreadable file. File paths are built from the folder `main.py` is in, so the app works whichever folder it is run from.
 - Disabled users: they can log in and out, but every other menu option is refused with a message. Enforced once in the menu so no feature has to check it.
 - Review and merge pull requests; build the final zip.
 

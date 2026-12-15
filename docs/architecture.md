@@ -7,13 +7,15 @@ How the program fits together and how it must behave. Roles are in [`plan.md`](p
 ### Flow
 
 ```
-START
-  load_all (Herbie): read data/*.json; missing or corrupt -> recreate the seed data
+START: python3 main.py [--help | --reset]
+  --help -> print the help and stop; --reset -> confirm, restore the sample data and stop
+  prepare_data (Herbie): first run -> create the sample data; unreadable file -> back it up and reset it;
+                         users missing or unreadable -> restore the sample users
   login loop (Herbie)
     username and password -> wrong: "Invalid username or password." and ask again
     0 at the username prompt -> quit
-  role menu (Herbie)
-    disabled user -> "Your account is disabled." Only Logout works.
+  role menu (Herbie), reloading the user each time so every saved change shows
+    deleted user -> logged out; disabled user -> told to contact the admin, only Logout works
     admin   -> allocate | edit user | delete user | disable/enable | summary      (Nathan)
     patient -> edit details | mood | journal | meditation search                 (Haytham)
                book | cancel | my appointments | inbox                           (Yuhan)
@@ -27,8 +29,8 @@ START
 
 | File | Owner | Holds |
 |---|---|---|
-| `main.py` | Herbie | Start-up, login loop, role menus, logout |
-| `storage.py` | Herbie | Loading and saving every JSON file, seed data |
+| `main.py` | Herbie | Start-up, `--help` and `--reset`, login loop, role menus, logout, error handling and logging |
+| `storage.py` | Herbie | Loading and saving every JSON file, recovering unreadable files, sample data |
 | `users.py` | Herbie | `User` base class with `Admin`, `Patient` and `MHWP` subclasses |
 | `admin.py` | Nathan | Admin features |
 | `validation.py` | Haytham | Shared input helpers (menus, names, emails, text, moods), base exception, `MOODS` |
@@ -78,7 +80,13 @@ Everything lives in `data/`, next to `main.py`, which is not committed: `storage
 
 **`emails.json`**: a list of `id`, `to` (username), `subject`, `body`, `timestamp` and `read` (true/false). Each email is also written as a text file in `data/outbox/`.
 
-**Seed data**: `admin`, `mhwp1` to `mhwp3` and `patient1` to `patient6`, with realistic names and emails, most patients already allocated, and two weeks of sample moods and a few bookings, so every screen has something to show.
+**`counters.json`**: the last id used for `bookings` and `emails`, so an id is never reused.
+
+**`app.log`**: logins, logouts, warnings and unexpected errors (with full details), never passwords.
+
+**Unreadable files** are never deleted: `storage.py` keeps them as `<name>.json.broken-<date>-<time>`, warns the user and starts that file again.
+
+**Sample data** (created on first run, or with `python3 main.py --reset`): `admin`, `mhwp1` to `mhwp3` and `patient1` to `patient6`, with realistic names and emails; patients 1 to 5 allocated and `patient6` unallocated for the admin to allocate; 14 days of moods per patient with different trends; a few journal entries and records; bookings confirmed this week, requested next week and one cancelled. Everything is dated from today, so it always looks current.
 
 ### Shared constants
 
@@ -88,18 +96,20 @@ Each is defined once, in its owner's file, and imported everywhere else. Never r
 |---|---|---|
 | `MOODS` | `validation.py` (Haytham) | Six levels, best first: 6 Dark green (very good), 5 Light green (good), 4 Yellow (okay), 3 Orange (low), 2 Red (bad), 1 Dark red (very bad) |
 | `CONDITIONS` | `records.py` (Danny) | The predefined list: e.g. Anxiety, Depression, Bipolar disorder, OCD, PTSD, Panic disorder, Eating disorder, Insomnia, ADHD, Schizophrenia |
-| `SLOT_TIMES` | `appointments.py` (Yuhan) | `09:00` to `16:00`, one-hour slots, Monday to Friday |
+| `SLOT_TIMES` | `appointments.py` (Yuhan) | One-hour slots starting `09:00` to `15:00` (the last ends at 16:00), Monday to Friday |
 
 ## Code interface
 
 ### Shared functions
 
-Only functions called by someone else are listed; internal helpers are up to their owner. Herbie's skeleton gives every one of them a working stub (e.g. `ask_date` is a plain `input()`), so anyone can build before the real version lands; the owner replaces the stub.
+Only functions called by someone else are listed; internal helpers are up to their owner.
 
 | Function | Owner | In | Out / effect |
 |---|---|---|---|
-| `load(name)` | Herbie | File name, e.g. `"bookings"` | That file's data |
+| `load(name)` | Herbie | File name, e.g. `"bookings"` | That file's data, or an empty dict or list if it is missing or unreadable |
 | `save(name, data)` | Herbie | File name, data | Writes `data/<name>.json` safely (temporary file, then `os.replace`) |
+| `load_users()`, `save_users(users)` | Herbie | | Every user as an `Admin`, `MHWP` or `Patient` object, keyed by username |
+| User objects | Herbie | | `.username`, `.role`, names, `.email`, `.disabled` (patients also `.emergency_email`, `.mhwp`); `full_name()`, `check_password()`, `to_dict()`, `User.from_dict()` |
 | `ask_menu(options)` | Haytham | List of option names | The chosen number; `0` means back |
 | `ask_name`, `ask_email`, `ask_text` | Haytham | Prompt | A valid value, or `None` if the user typed `0` to go back |
 | `ask_mood()` | Haytham | | A score from `MOODS`, or `None` |
@@ -128,7 +138,7 @@ The app should feel like one program, not five.
 - **Invalid input** prints one line saying what is expected, then asks the same question again. Never a traceback.
 - **Success** prints one confirmation line, e.g. `Mood saved for Mon 07 Dec 2026.`
 - **Dates** are typed as `DD/MM/YYYY` and shown as `Mon 07 Dec 2026`; times are 24-hour `HH:MM`.
-- **Unexpected errors**: `main.py` catches anything a feature misses, logs it to `data/app.log` (Week 8 logging), says `Something went wrong, please try again.` and returns to the menu.
+- **Unexpected errors**: `main.py` catches anything a feature misses, logs it to `data/app.log` (Week 8 logging), says `Something went wrong, please try again.` and returns to the menu. Anything outside a menu option closes the app politely with a message, never a traceback; restarting repairs the data.
 
 ### Rules
 
@@ -153,6 +163,7 @@ The app should feel like one program, not five.
 - `31/02/2027`, `29/02/2027`, a past date, a weekend: rejected with a reason.
 - Make a change, close the app, reopen: the change is still there.
 - Delete `data/`, or put rubbish in one JSON file: the app warns and recovers instead of crashing.
+- `python3 main.py --reset`: asks for `yes`, then restores the sample data; anything else changes nothing.
 - A disabled user logs in: only Logout works.
 - Delete an MHWP with patients and bookings: patients unallocated, bookings cancelled, emails sent.
 - Two patients try to book the same slot with the same MHWP: the second is refused.
