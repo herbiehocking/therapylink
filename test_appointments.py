@@ -153,6 +153,37 @@ class AppointmentTests(unittest.TestCase):
         with self.assertRaises(appointments.ValidationError):
             appointments.cancel_booking(b["id"], "patient1")
 
+    # -- calendar -----------------------------------------------------------
+
+    def calendar_row(self, day):
+        """The list of slot marks on the calendar row for ``day`` (a date), or None if it has no row."""
+        label = f"{appointments.DAYS[day.weekday()]} {day.day:02d} {appointments.MONTHS[day.month - 1]}"
+        for line in appointments.calendar_text("mhwp1").splitlines():
+            if line.startswith(label):
+                return line[len(label):].split()
+        return None
+
+    def test_calendar_marks_requested_and_confirmed(self):
+        d = self.valid_date()
+        appointments.request_booking("patient1", "mhwp1", d, "10:00")
+        b = appointments.request_booking("patient2", "mhwp1", d, "11:00")
+        appointments.confirm_booking(b["id"], "mhwp1")
+        row = self.calendar_row(date.fromisoformat(d))
+        self.assertEqual(row, [".", "R", "C", ".", ".", ".", "."])
+
+    def test_calendar_cancelled_slot_is_free(self):
+        d = self.valid_date()
+        b = appointments.request_booking("patient1", "mhwp1", d, "10:00")
+        appointments.cancel_booking(b["id"], "patient1")
+        self.assertEqual(self.calendar_row(date.fromisoformat(d))[1], ".")
+
+    def test_calendar_today_unavailable_and_no_weekends(self):
+        text = appointments.calendar_text("mhwp1")
+        if date.today().weekday() < 5:
+            self.assertEqual(self.calendar_row(date.today()), ["-"] * len(appointments.SLOT_TIMES))
+        self.assertNotIn("Sat ", text)
+        self.assertNotIn("Sun ", text)
+
     # -- email --------------------------------------------------------------
 
     def test_send_email_writes_outbox(self):
