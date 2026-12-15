@@ -17,6 +17,8 @@ The majority of this code was written by the student author. ChatGPT (GPT-6.2, O
 
 This acknowledgement was drafted by ChatGPT based on its conversations with the student author during the development of this project.
 
+(Moved here from the top of validation.py and wellbeing.py, where it covered those two files.)
+
 ---
 
 Yuhan Pan

@@ -1,13 +1,3 @@
-# Generative AI acknowledgement:
-# The majority of this code was written by the student author.
-# ChatGPT (GPT-6.2, OpenAI, https://chatgpt.com/) was used
-# primarily for guidance, hints, explanations of Python
-# concepts, code review and debugging, as well as suggestions
-# for individual code snippets during development.
-# This acknowledgement was drafted by ChatGPT based on
-# its conversations with the student author during the
-# development of this project.
-
 MOODS = {
     6: "Dark green (Very good)",
     5: "Light green (Good)",
@@ -17,8 +7,8 @@ MOODS = {
     1: "Dark red (Very bad)"
 }
 
-class ValidationError (Exception):
-    pass
+class ValidationError(ValueError):
+    """Raised when input is not valid; TherapyLink's one shared error for bad input."""
 
 
 def ask_text(prompt):

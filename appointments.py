@@ -1,6 +1,8 @@
-import json
 import os
 from datetime import date, datetime, timedelta
+
+import storage
+from validation import ValidationError
 
 # Bookable time slots
 SLOT_TIMES = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"]
@@ -22,81 +24,33 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
 
-class ValidationError(ValueError):
-    """Base for input errors.
-
-    Borrowed from elsewhere.
-
-    """
-
-
 # --------------------------------------------------------------------------- #
-# Herbie's storage.py
+# Reading and writing bookings and emails (through the shared storage module)
 # --------------------------------------------------------------------------- #
 
-_DATA_DIR_OVERRIDE = None
-
-
-def set_data_dir(path):
-    """Point the data folder somewhere else (used by the tests)."""
-    global _DATA_DIR_OVERRIDE
-    _DATA_DIR_OVERRIDE = path
-
-
-def _data_dir():
-    if _DATA_DIR_OVERRIDE:
-        return _DATA_DIR_OVERRIDE
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "data")
-
-
-# Ensure the outbox directory exists
-def _ensure_data_dir():
-    os.makedirs(os.path.join(_data_dir(), "outbox"), exist_ok=True)
-
-
-# Load JSON data
-def _load(name, default):
-    path = os.path.join(_data_dir(), name + ".json")
-    if not os.path.exists(path):
-        return default
-    with open(path, encoding="utf-8") as fh:
-        return json.load(fh)
-
-
-# Save data
-def _save(name, data):
-    _ensure_data_dir()
-    path = os.path.join(_data_dir(), name + ".json")
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(data, fh, indent=2, ensure_ascii=False)
-    os.replace(tmp, path)
-
-
-# Read/write wrappers for bookings and emails
 def load_bookings():
-    return _load("bookings", [])
+    return storage.load("bookings")
 
 
 def save_bookings(bookings):
-    _save("bookings", bookings)
+    storage.save("bookings", bookings)
 
 
 def load_emails():
-    return _load("emails", [])
+    return storage.load("emails")
 
 
 def save_emails(emails):
-    _save("emails", emails)
+    storage.save("emails", emails)
 
 
 def _next_id(name, items):
     """Next id for ``name`` ("bookings" or "emails"); an id is never reused."""
-    counters = _load("counters", {})
+    counters = storage.load("counters")
     biggest = max((item.get("id", 0) for item in items), default=0)
     new_id = max(counters.get(name, 0), biggest) + 1
     counters[name] = new_id
-    _save("counters", counters)
+    storage.save("counters", counters)
     return new_id
 
 
@@ -285,8 +239,9 @@ def send_email(to, subject, body):
     emails.append(email)
     save_emails(emails)
 
-    _ensure_data_dir()
-    outbox = os.path.join(_data_dir(), "outbox", f"{email['id']}.txt")
+    outbox_dir = os.path.join(storage.DATA_DIR, "outbox")
+    os.makedirs(outbox_dir, exist_ok=True)
+    outbox = os.path.join(outbox_dir, f"{email['id']}.txt")
     with open(outbox, "w", encoding="utf-8") as fh:
         fh.write(f"To: {to}\nSubject: {subject}\n\n{body}\n")
     return email
@@ -420,7 +375,7 @@ def check_can_book(patient):
     allocated, or whose MHWP is disabled.
 
     """
-    users = _load("users", {})
+    users = storage.load("users")
     user = users.get(patient)
     if user is None or user.get("role") != "patient":
         raise ValidationError("Only a patient can book an appointment.")
