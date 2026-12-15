@@ -53,8 +53,8 @@ class User:
                    data["last_name"], data["email"], data.get("disabled", False))
 
     def __str__(self):
-        """Return the username, name and role, e.g. 'patient1 (Amelia Hughes, patient)'."""
-        return f"{self.username} ({self.full_name()}, {self.role})"
+        """Return the name, username and role, e.g. 'Amelia Hughes (patient1, patient)'."""
+        return f"{self.full_name()} ({self.username}, {self.role})"
 
 
 class Admin(User):

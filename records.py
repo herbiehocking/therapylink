@@ -1,24 +1,18 @@
 from datetime import date, datetime, timedelta
 from validation import ask_menu, ask_text, MOODS
-from storage import load, save
-from appointments import bookings_for, format_date
+from storage import load, save, name_of
+from appointments import bookings_for, format_date, format_timestamp
 
 
 CONDITIONS = ['Anxiety', 'Depression', 'Bipolar disorder', 'OCD', 'PTSD',
               'Panic disorder', 'Eating disorder', 'Insomnia', 'ADHD', 'Schizophrenia']
 
 def ask_condition():
-    while True:
-        for i in range(len(CONDITIONS)):
-            print(f'{i + 1}. {CONDITIONS[i]}')
-        print('0. Back')
-        choice = input('Choose condition: ').strip()
-        if choice == '0':
-            return None
-        elif choice.isdigit() and 1 <= int(choice) <= len(CONDITIONS):
-            return CONDITIONS[int(choice) - 1]
-        else:
-            print(f'Please choose a number between 0 and {len(CONDITIONS)}')
+    """Ask the MHWP to pick a condition from the predefined list; return it, or None to go back."""
+    choice = ask_menu(CONDITIONS, title='Choose a condition')
+    if choice == 0:
+        return None
+    return CONDITIONS[choice - 1]
 
 def add_condition_to_record(record, condition):
     if condition in record['conditions']:
@@ -39,7 +33,7 @@ def view_record(record):
         print('Notes are empty')
     else:
         for note in record['notes']:
-            print(note['mhwp'], note['timestamp'], note['text'])
+            print(f"{format_timestamp(note['timestamp'])}  {name_of(note['mhwp'])}: {note['text']}")
 
 def remove_record_for(username):
     records = load('records')
@@ -54,13 +48,13 @@ def records_menu(mhwp_username, patients, records):
         print('You have no patients yet.')
         return
     while True:
-        choice = ask_menu(patients)
+        choice = ask_menu([name_of(p) for p in patients], title='Your patients: choose one')
         if choice == 0:
             return
         patient = patients[choice - 1]
         record = get_record(records, patient)
         while True:
-            action = ask_menu(['Add condition', 'Add note', 'View record'])
+            action = ask_menu(['Add condition', 'Add note', 'View record'], title=f'Record: {name_of(patient)}')
             if action == 0:
                 break
             elif action == 1:

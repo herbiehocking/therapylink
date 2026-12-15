@@ -2,7 +2,7 @@ import os
 from datetime import date, datetime, timedelta
 
 import storage
-from validation import ValidationError
+from validation import ValidationError, ask_menu
 
 # Bookable time slots
 SLOT_TIMES = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"]
@@ -123,6 +123,12 @@ def format_date(date_str):
     return f"{DAYS[d.weekday()]} {d.day:02d} {MONTHS[d.month - 1]} {d.year}"
 
 
+def format_timestamp(timestamp):
+    """``YYYY-MM-DDTHH:MM:SS`` -> ``Tue 15 Dec 2026, 18:31``, in the same style as format_date."""
+    moment = datetime.strptime(timestamp, _TIMESTAMP)
+    return f"{format_date(moment.date().isoformat())}, {moment:%H:%M}"
+
+
 # --------------------------------------------------------------------------- #
 # Bookings
 # --------------------------------------------------------------------------- #
@@ -153,7 +159,7 @@ def request_booking(patient, mhwp, date_str, time_str):
                 and b["time"] == time_str
                 and b["status"] in (REQUESTED, CONFIRMED)):
             raise ValidationError(
-                f"{mhwp} already has a {b['status']} appointment at "
+                f"{storage.name_of(mhwp)} already has a {b['status']} appointment at "
                 f"{format_date(date_str)} {time_str}."
             )
 
@@ -190,7 +196,7 @@ def confirm_booking(booking_id, by):
     # Send email
     _email_both(b, "Appointment confirmed",
                 lambda other, bk: (
-                    f"Your appointment with {other} on "
+                    f"Your appointment with {storage.name_of(other)} on "
                     f"{format_date(bk['date'])} at {bk['time']} is confirmed."
                 ))
     return b
@@ -215,7 +221,7 @@ def cancel_booking(booking_id, by, reason=""):
     # Send email
     _email_both(b, "Appointment cancelled",
                 lambda other, bk: (
-                        f"Your appointment with {other} on "
+                        f"Your appointment with {storage.name_of(other)} on "
                         f"{format_date(bk['date'])} at {bk['time']} was cancelled"
                         + (f" ({reason})." if reason else ".")
                 ))
@@ -310,7 +316,7 @@ def cancel_bookings_for(username, reason=""):
     for b in cancelled:
         _email_both(b, "Appointment cancelled",
                     lambda other, bk: (
-                            f"Your appointment with {other} on "
+                            f"Your appointment with {storage.name_of(other)} on "
                             f"{format_date(bk['date'])} at {bk['time']} was cancelled"
                             + (f" ({reason})." if reason else ".")
                     ))
@@ -406,38 +412,24 @@ def inbox_menu(username):
         if not emails:
             print("\nYour inbox is empty.")
             return
-        print("\nInbox:")
-        for i, e in enumerate(emails, 1):
-            mark = "*" if not e["read"] else " "
-            print(f"{i}. {mark} {e['subject']}  ({e['timestamp']})")
-        print("0. Back")
-        raw = input("Choose an email to read, or 0: ").strip()
-        if raw == "0":
+        labels = [f"{'*' if not e['read'] else ' '} {e['subject']}  ({format_timestamp(e['timestamp'])})" for e in emails]
+        choice = ask_menu(labels, title="Inbox (* unread): choose an email to read")
+        if choice == 0:
             return
-        try:
-            e = emails[int(raw) - 1]
-        except (ValueError, IndexError):
-            print("Choose a number from the list.")
-            continue
+        e = emails[choice - 1]
         mark_read(e["id"])
         print(f"\nSubject: {e['subject']}")
-        print(f"Received: {e['timestamp']}")
+        print(f"Received: {format_timestamp(e['timestamp'])}")
         print(e["body"])
 
 
 def patient_appointments_menu(username):
     """Patient menu: book, view & cancel, inbox."""
     while True:
-        print("\nAppointments")
-        print("1. Book an appointment")
-        print("2. My appointments")
-        print("3. Inbox")
-        print("0. Back")
-        choice = input("Choose an option: ").strip()
-
-        if choice == "0":
+        choice = ask_menu(["Book an appointment", "My appointments", "Inbox"], title="Appointments")
+        if choice == 0:
             return
-        if choice == "1":
+        if choice == 1:
             try:
                 mhwp = check_can_book(username)
             except ValidationError as exc:
@@ -458,25 +450,18 @@ def patient_appointments_menu(username):
             except ValidationError as exc:
                 print(exc)
 
-        elif choice == "2":
+        elif choice == 2:
             active = [b for b in bookings_for(username, upcoming_only=True)
                       if b["status"] in (REQUESTED, CONFIRMED)]
             if not active:
                 print("\nYou have no upcoming appointments.")
                 continue
-            print("\nYour appointments:")
-            for i, b in enumerate(active, 1):
-                print(f"{i}. #{b['id']} {format_date(b['date'])} {b['time']} "
-                      f"with {b['mhwp']} ({b['status']})")
-            print("0. Back")
-            raw = input("Choose an appointment to cancel, or 0: ").strip()
-            if raw == "0":
+            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with {storage.name_of(b['mhwp'])} ({b['status']})"
+                      for b in active]
+            pick = ask_menu(labels, title="Your appointments: choose one to cancel")
+            if pick == 0:
                 continue
-            try:
-                b = active[int(raw) - 1]
-            except (ValueError, IndexError):
-                print("Choose a number from the list.")
-                continue
+            b = active[pick - 1]
             reason = input("Reason for cancelling (optional): ").strip()
             try:
                 cancel_booking(b["id"], username, reason)
@@ -484,78 +469,52 @@ def patient_appointments_menu(username):
             except ValidationError as exc:
                 print(exc)
 
-        elif choice == "3":
+        elif choice == 3:
             inbox_menu(username)
-        else:
-            print("Choose a number from the menu.")
 
 
 def mhwp_appointments_menu(username):
     """MHWP menu: calendar, requests, confirmed, inbox."""
     while True:
-        print("\nAppointments")
-        print("1. My calendar")
-        print("2. Appointment requests")
-        print("3. Confirmed appointments")
-        print("4. Inbox")
-        print("0. Back")
-        choice = input("Choose an option: ").strip()
-
-        if choice == "0":
+        choice = ask_menu(["My calendar", "Appointment requests", "Confirmed appointments", "Inbox"],
+                          title="Appointments")
+        if choice == 0:
             return
-        if choice == "1":
+        if choice == 1:
             print(f"\nYour calendar for the next {MAX_WEEKS_AHEAD} weeks:")
             print(calendar_text(username))
 
-        elif choice == "2":
+        elif choice == 2:
             requests = bookings_for(username, status=REQUESTED, upcoming_only=True)
             if not requests:
                 print("\nNo appointment requests.")
                 continue
-            print("\nRequests:")
-            for i, b in enumerate(requests, 1):
-                print(f"{i}. #{b['id']} {format_date(b['date'])} {b['time']} "
-                      f"with {b['patient']}")
-            print("0. Back")
-            raw = input("Choose a request, or 0: ").strip()
-            if raw == "0":
+            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with {storage.name_of(b['patient'])}" for b in requests]
+            pick = ask_menu(labels, title="Appointment requests: choose one")
+            if pick == 0:
                 continue
+            b = requests[pick - 1]
+            answer = ask_menu(["Confirm", "Cancel the request"], title=labels[pick - 1])
             try:
-                b = requests[int(raw) - 1]
-            except (ValueError, IndexError):
-                print("Choose a number from the list.")
-                continue
-            answer = input("Confirm (y) or cancel (n)? ").strip().lower()
-            try:
-                if answer in ("y", "yes"):
+                if answer == 1:
                     confirm_booking(b["id"], username)
                     print("Appointment confirmed.")
-                elif answer in ("n", "no"):
+                elif answer == 2:
                     cancel_booking(b["id"], username)
                     print("Request cancelled.")
-                else:
-                    print("Type y or n.")
             except ValidationError as exc:
                 print(exc)
 
-        elif choice == "3":
+        elif choice == 3:
             confirmed = bookings_for(username, status=CONFIRMED, upcoming_only=True)
             if not confirmed:
                 print("\nNo confirmed appointments.")
                 continue
-            print("\nConfirmed appointments:")
-            for i, b in enumerate(confirmed, 1):
-                print(f"{i}. #{b['id']} {format_date(b['date'])} {b['time']} "
-                      f"with {b['patient']}")
-            print("0. Back")
-            raw = input("Choose an appointment to cancel, or 0: ").strip()
-            if raw == "0":
+            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with {storage.name_of(b['patient'])}" for b in confirmed]
+            pick = ask_menu(labels, title="Confirmed appointments: choose one to cancel")
+            if pick == 0:
                 continue
-            try:
-                b = confirmed[int(raw) - 1]
-            except (ValueError, IndexError):
-                print("Choose a number from the list.")
-                continue
+            b = confirmed[pick - 1]
             reason = input("Reason for cancelling (optional): ").strip()
             try:
                 cancel_booking(b["id"], username, reason)
@@ -563,10 +522,8 @@ def mhwp_appointments_menu(username):
             except ValidationError as exc:
                 print(exc)
 
-        elif choice == "4":
+        elif choice == 4:
             inbox_menu(username)
-        else:
-            print("Choose a number from the menu.")
 
 
 # --------------------------------------------------------------------------- #

@@ -21,11 +21,11 @@ def change_user_status(users):
     #Swaps the status of the user from enabled to disabled and vice versa
     options = [
         f"{'Enable' if user.disabled else 'Disable'} "
-        f"{user.username} ({user.role})"
+        f"{user}"
         for user in eligible
     ]
 
-    choice = ask_menu(options)
+    choice = ask_menu(options, title="Choose a user to disable or enable")
     if choice == 0:
         return
 
@@ -38,7 +38,7 @@ def change_user_status(users):
     )
 
     status = "disabled" if user.disabled else "enabled"
-    print(f"{user.username} is now {status}.")
+    print(f"{user.full_name()} is now {status}.")
 
 
 def edit_user_details(users):
@@ -55,9 +55,9 @@ def edit_user_details(users):
 
     #choose who to edit
     choice = ask_menu([
-        f"{user.username} ({user.role})"
+        f"{user}"
         for user in eligible
-    ])
+    ], title="Choose a user to edit")
     if choice == 0:
         return
 
@@ -88,8 +88,8 @@ def show_admin_summary(users):
 
     for patient in patients:
         assigned_mhwp = users.get(patient.mhwp) if patient.mhwp else None
-        allocation = assigned_mhwp.username if assigned_mhwp else "Unallocated"
-        print(f"  {patient.username} -> {allocation}")
+        allocation = f"{assigned_mhwp.full_name()} ({assigned_mhwp.username})" if assigned_mhwp else "Unallocated"
+        print(f"  {patient.full_name()} ({patient.username}) -> {allocation}")
 
     print(
     f"Confirmed bookings per MHWP "
@@ -100,7 +100,7 @@ def show_admin_summary(users):
             status="confirmed",
             week_of=monday,
         )
-        print(f"  {mhwp.username}: {len(bookings)}")
+        print(f"  {mhwp.full_name()} ({mhwp.username}): {len(bookings)}")
 
 
 def delete_user(users):
@@ -116,18 +116,17 @@ def delete_user(users):
         return
 
     choice = ask_menu([
-        f"{user.username} ({user.role})"
+        f"{user}"
         for user in eligible
-    ])
+    ], title="Choose a user to delete")
     if choice == 0:
         return
 
     #Confirm deletion
     user = eligible[choice - 1]
     confirm = ask_menu([
-        f"Yes, delete {user.username}",
-        "No, go back",
-    ])
+        f"Yes, delete {user.full_name()}",
+    ], title=f"Delete {user}? This cannot be undone")
     if confirm != 1:
         return
 
@@ -149,7 +148,7 @@ def delete_user(users):
         "users",
         {username: item.to_dict() for username, item in users.items()},
     )
-    print(f"{user.username} was deleted.")
+    print(f"{user.full_name()} was deleted.")
 
 
 def allocate_patient(users):
@@ -167,23 +166,23 @@ def allocate_patient(users):
 
     #Gives list of patients and MHWPs to choose from, and allocates the patient to the chosen MHWP
     patient_choice = ask_menu([
-        f"{patient.username} ({patient.first_name} {patient.last_name})"
+        f"{patient.full_name()} ({patient.username})"
         for patient in patients
-    ])
+    ], title="Choose a patient to allocate")
     if patient_choice == 0:
         return
     patient = patients[patient_choice - 1]
 
     mhwp_choice = ask_menu([
-        f"{mhwp.username} ({mhwp.first_name} {mhwp.last_name})"
+        f"{mhwp.full_name()} ({mhwp.username})"
         for mhwp in mhwps
-    ])
+    ], title=f"Choose an MHWP for {patient.full_name()}")
     if mhwp_choice == 0:
         return
     new_mhwp = mhwps[mhwp_choice - 1]
 
     if patient.mhwp == new_mhwp.username:
-        print(f"{patient.username} is allocated to {new_mhwp.username}.")
+        print(f"{patient.full_name()} is allocated to {new_mhwp.full_name()}.")
         return
 
 
@@ -200,4 +199,4 @@ def allocate_patient(users):
         "users",
         {username: user.to_dict() for username, user in users.items()},
     )
-    print(f"{patient.username} is allocated to {new_mhwp.username}.")
+    print(f"{patient.full_name()} is allocated to {new_mhwp.full_name()}.")

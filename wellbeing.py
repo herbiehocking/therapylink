@@ -2,6 +2,7 @@ import webbrowser
 from storage import load, save
 from datetime import date, datetime
 from validation import ask_name, ask_email, ask_text, ask_menu, ask_mood
+from appointments import format_timestamp
 MEDITATIONS = [
     {
         "title": "Mindfulness of Breath",
@@ -39,6 +40,15 @@ MEDITATIONS = [
 ]
 
 
+# How each editable field is named on screen
+FIELD_LABELS = {
+    "first_name": "First name",
+    "last_name": "Last name",
+    "email": "Email",
+    "emergency_email": "Emergency contact email",
+}
+
+
 def edit_details(user, fields):
     print("Press Enter to keep the current value for this field.")
     print("Press 0 to cancel.")
@@ -46,9 +56,9 @@ def edit_details(user, fields):
     for field in fields:
         current_value = getattr(user, field)
         if field == "first_name" or field == "last_name":
-            new_value = ask_name(f"{field} [{current_value}]: ", allow_empty=True)
+            new_value = ask_name(f"{FIELD_LABELS[field]} [{current_value}]: ", allow_empty=True)
         else:
-            new_value = ask_email(f"{field} [{current_value}]: ", allow_empty=True)
+            new_value = ask_email(f"{FIELD_LABELS[field]} [{current_value}]: ", allow_empty=True)
         if new_value is None:
             print("Your changes have been cancelled.")
             return
@@ -91,7 +101,7 @@ def record_mood(user):
        for mood in moods:
            if mood["patient"] == user.username and mood["date"] == today:
                print("You have already recorded a mood for today. Please select whether you would like to replace it.")
-               choice = ask_menu(["Replace existing mood", "Keep existing mood"])
+               choice = ask_menu(["Replace existing mood", "Keep existing mood"], title="Today's mood is already recorded")
                if choice != 1:
                    return
                else:
@@ -122,7 +132,7 @@ def view_journals(user):
     for journal in journals[::-1]:
         if journal["patient"] == user.username:
             found = True
-            print(journal["timestamp"])
+            print(format_timestamp(journal["timestamp"]))
             print(journal["text"])
             print()
     if found == False:
@@ -142,7 +152,7 @@ def search_meditation():
     titles = []
     for meditation in results:
         titles.append(meditation["title"])
-    choice = ask_menu(titles)
+    choice = ask_menu(titles, title="Matching exercises: choose one to open")
     if choice == 0:
         return
     url = results[choice - 1]["url"]
