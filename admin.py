@@ -98,7 +98,7 @@ def show_admin_summary(users):
         bookings = bookings_for(
             mhwp.username,
             status="confirmed",
-            week_of=monday.isoformat(),
+            week_of=monday,
         )
         print(f"  {mhwp.username}: {len(bookings)}")
 

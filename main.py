@@ -4,6 +4,7 @@ import logging
 import os
 import sys
 
+import admin
 import appointments
 import records
 import storage
@@ -69,7 +70,13 @@ def login(users):
 def menu_options(user):
     """Return this user's menu options as (label, function) pairs; each role's features are added here."""
     if user.role == "admin":
-        return []  # Nathan's admin features
+        return [
+            ("Allocate a patient to an MHWP", lambda: admin.allocate_patient(storage.load_users())),
+            ("Edit a user's details", lambda: admin.edit_user_details(storage.load_users())),
+            ("Delete a user", lambda: admin.delete_user(storage.load_users())),
+            ("Disable or enable a user", lambda: admin.change_user_status(storage.load_users())),
+            ("Summary", lambda: admin.show_admin_summary(storage.load_users())),
+        ]
     if user.role == "mhwp":
         return [  # Danny's dashboard to follow
             ("Appointments and inbox", lambda: appointments.mhwp_appointments_menu(user.username)),
