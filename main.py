@@ -108,8 +108,15 @@ def role_menu(username):
         run_option(label, action)
 
 
+def enable_colours():
+    """Let Windows consoles show the mood colours, which they otherwise print as raw codes such as [32m."""
+    if os.name == "nt":
+        os.system("")  # starting a subshell switches the console into the mode that understands colour codes
+
+
 def run_app():
     """Prepare the data, then log users in and out until someone types 0 to quit."""
+    enable_colours()
     print("=== Welcome to TherapyLink ===")
     storage.prepare_data()
     print(SAMPLE_LOGINS)
