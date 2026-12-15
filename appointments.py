@@ -182,8 +182,9 @@ def _find_booking(bookings, booking_id):
 
 
 def _is_upcoming(booking):
-    """True if the appointment is today or later; past ones can no longer be confirmed or cancelled."""
-    return booking["date"] >= date.today().isoformat()
+    """True if the appointment has not started yet; past ones can no longer be confirmed or cancelled."""
+    start = datetime.strptime(f"{booking['date']} {booking['time']}", f"{_DATE_OUT} %H:%M")
+    return start > datetime.now()
 
 
 # Request a booking
@@ -222,12 +223,12 @@ def confirm_booking(booking_id, by):
     b = _find_booking(bookings, booking_id)
     if b is None:
         raise ValidationError("No appointment with that id.")
-    if not _is_upcoming(b):
-        raise ValidationError("That appointment has already passed.")
     if by != b["mhwp"]:
         raise ValidationError("Only the MHWP can confirm this appointment.")
     if b["status"] != REQUESTED:
         raise ValidationError("Only a requested appointment can be confirmed.")
+    if not _is_upcoming(b):
+        raise ValidationError("That appointment has already passed.")
 
     b["status"] = CONFIRMED
     save_bookings(bookings)
@@ -246,12 +247,12 @@ def cancel_booking(booking_id, by, reason=""):
     b = _find_booking(bookings, booking_id)
     if b is None:
         raise ValidationError("No appointment with that id.")
-    if not _is_upcoming(b):
-        raise ValidationError("That appointment has already passed.")
     if by not in (b["patient"], b["mhwp"]):
         raise ValidationError("Only the patient or the MHWP can cancel this.")
     if b["status"] not in (REQUESTED, CONFIRMED):
         raise ValidationError("That appointment is already cancelled.")
+    if not _is_upcoming(b):
+        raise ValidationError("That appointment has already passed.")
 
     b["status"] = CANCELLED
     b["cancelled_by"] = by
@@ -340,11 +341,10 @@ def bookings_for(username, status=None, week_of=None, upcoming_only=False):
 # Cancel all of a user's upcoming bookings
 def cancel_bookings_for(username, reason=""):
     bookings = load_bookings()
-    today = date.today().isoformat()
     cancelled = []
     for b in bookings:
         if (b["patient"] == username or b["mhwp"] == username) \
-                and b["date"] >= today \
+                and _is_upcoming(b) \
                 and b["status"] in (REQUESTED, CONFIRMED):
             b["status"] = CANCELLED
             b["cancelled_by"] = username
