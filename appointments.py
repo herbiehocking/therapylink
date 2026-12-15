@@ -2,6 +2,8 @@ import json
 import os
 from datetime import date, datetime, timedelta
 
+from validation import ValidationError
+
 # Bookable time slots
 SLOT_TIMES = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"]
 
@@ -20,14 +22,6 @@ _TIMESTAMP = "%Y-%m-%dT%H:%M:%S"  # Email timestamp
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-
-
-class ValidationError(ValueError):
-    """Base for input errors.
-
-    Borrowed from elsewhere.
-
-    """
 
 
 # --------------------------------------------------------------------------- #

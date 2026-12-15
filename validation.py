@@ -7,8 +7,8 @@ MOODS = {
     1: "Dark red (Very bad)"
 }
 
-class ValidationError (Exception):
-    pass
+class ValidationError(ValueError):
+    """Raised when input is not valid; TherapyLink's one shared error for bad input."""
 
 
 def ask_text(prompt):
