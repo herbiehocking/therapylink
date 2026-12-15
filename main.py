@@ -5,6 +5,7 @@ import os
 import sys
 
 import storage
+import wellbeing
 
 LOG_FILE = os.path.join(storage.DATA_DIR, "app.log")
 
@@ -69,7 +70,14 @@ def menu_options(user):
         return []  # Nathan's admin features
     if user.role == "mhwp":
         return []  # Yuhan's calendar and inbox, Danny's records and dashboard
-    return []  # Haytham's wellbeing features, Yuhan's appointments and inbox
+    return [  # Yuhan's appointments and inbox to follow
+        ("Edit my details",
+         lambda: wellbeing.edit_details(user, ["first_name", "last_name", "email", "emergency_email"])),
+        ("Record today's mood", lambda: wellbeing.record_mood(user)),
+        ("Write a journal entry", lambda: wellbeing.write_journal(user)),
+        ("Read my journal", lambda: wellbeing.view_journals(user)),
+        ("Search meditation and relaxation exercises", wellbeing.search_meditation),
+    ]
 
 
 def run_option(label, action):
@@ -82,21 +90,21 @@ def run_option(label, action):
 
 
 def role_menu(username):
-    """Show the logged-in user's menu until they log out."""
+    """Show the logged-in user's menu until they log out, then return their latest details (None if deleted)."""
     while True:
         user = storage.load_users().get(username)  # reload so changes made by any feature are always shown
         if user is None:
             print("Your account no longer exists, so you have been logged out.")
-            return
+            return None
         title = f"{ROLE_TITLES[user.role]} menu: {user.full_name()}"
         if user.disabled:
             print("\nYour account is disabled, so you can only log out. Please contact the admin.")
             show_menu(title, [], "Logout")
-            return
+            return user
         options = menu_options(user)
         choice = show_menu(title, [label for label, action in options], "Logout")
         if choice == 0:
-            return
+            return user
         label, action = options[choice - 1]
         run_option(label, action)
 
@@ -110,7 +118,7 @@ def run_app():
         user = login(storage.load_users())
         if user is None:
             return
-        role_menu(user.username)
+        user = role_menu(user.username) or user  # latest details, so a name changed this session is used
         logging.info("%s logged out", user.username)
         print(f"Goodbye, {user.first_name}. You have been logged out.")
 
