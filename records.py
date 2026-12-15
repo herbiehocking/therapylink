@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta
 from validation import ask_menu, ask_text, MOODS
 from storage import load, save, name_of
-from appointments import bookings_for, format_date
+from appointments import bookings_for, format_date, format_timestamp
 
 
 CONDITIONS = ['Anxiety', 'Depression', 'Bipolar disorder', 'OCD', 'PTSD',
@@ -33,7 +33,7 @@ def view_record(record):
         print('Notes are empty')
     else:
         for note in record['notes']:
-            print(name_of(note['mhwp']), note['timestamp'], note['text'])
+            print(f"{format_timestamp(note['timestamp'])}  {name_of(note['mhwp'])}: {note['text']}")
 
 def remove_record_for(username):
     records = load('records')

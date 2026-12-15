@@ -75,6 +75,9 @@ class AppointmentTests(unittest.TestCase):
         with self.assertRaises(appointments.ValidationError):
             appointments.parse_booking_date("29/02/2027")  # 2027 is not a leap year
 
+    def test_format_timestamp(self):
+        self.assertEqual(appointments.format_timestamp("2026-12-15T18:31:10"), "Tue 15 Dec 2026, 18:31")
+
     def test_bad_time_rejected(self):
         with self.assertRaises(appointments.ValidationError):
             appointments.request_booking("patient1", "mhwp1", self.valid_date(), "17:00")

@@ -123,6 +123,12 @@ def format_date(date_str):
     return f"{DAYS[d.weekday()]} {d.day:02d} {MONTHS[d.month - 1]} {d.year}"
 
 
+def format_timestamp(timestamp):
+    """``YYYY-MM-DDTHH:MM:SS`` -> ``Tue 15 Dec 2026, 18:31``, in the same style as format_date."""
+    moment = datetime.strptime(timestamp, _TIMESTAMP)
+    return f"{format_date(moment.date().isoformat())}, {moment:%H:%M}"
+
+
 # --------------------------------------------------------------------------- #
 # Bookings
 # --------------------------------------------------------------------------- #
@@ -406,14 +412,14 @@ def inbox_menu(username):
         if not emails:
             print("\nYour inbox is empty.")
             return
-        labels = [f"{'*' if not e['read'] else ' '} {e['subject']}  ({e['timestamp']})" for e in emails]
+        labels = [f"{'*' if not e['read'] else ' '} {e['subject']}  ({format_timestamp(e['timestamp'])})" for e in emails]
         choice = ask_menu(labels, title="Inbox (* unread): choose an email to read")
         if choice == 0:
             return
         e = emails[choice - 1]
         mark_read(e["id"])
         print(f"\nSubject: {e['subject']}")
-        print(f"Received: {e['timestamp']}")
+        print(f"Received: {format_timestamp(e['timestamp'])}")
         print(e["body"])
 
 
