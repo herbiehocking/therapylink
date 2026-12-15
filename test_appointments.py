@@ -7,6 +7,7 @@ import unittest
 from datetime import date, timedelta
 
 import appointments
+import storage
 
 
 def _next_weekday(d):
@@ -17,12 +18,15 @@ def _next_weekday(d):
 
 class AppointmentTests(unittest.TestCase):
     def setUp(self):
+        """Point the shared storage at an empty temporary folder, so the real data is never touched."""
         self.tmp = tempfile.mkdtemp()
-        appointments.set_data_dir(self.tmp)
+        self.real_data_dir = storage.DATA_DIR
+        storage.DATA_DIR = self.tmp
 
     def tearDown(self):
+        """Put the storage folder back and delete the temporary one."""
+        storage.DATA_DIR = self.real_data_dir
         shutil.rmtree(self.tmp, ignore_errors=True)
-        appointments.set_data_dir(None)
 
     # -- helpers ------------------------------------------------------------
 
@@ -226,7 +230,7 @@ class AppointmentTests(unittest.TestCase):
     # -- who may book and inbox --------------------------------------------
 
     def _seed_users(self):
-        appointments._save("users", {
+        storage.save("users", {
             "patient1": {"role": "patient", "mhwp": "mhwp1"},
             "patient2": {"role": "patient", "mhwp": None},
             "patient3": {"role": "patient", "mhwp": "mhwp9"},
