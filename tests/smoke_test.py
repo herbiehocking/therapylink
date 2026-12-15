@@ -101,8 +101,8 @@ def main():
         "2", "1", "", "", "",                                # edit mhwp1, keeping every value
         "3", "7", "1",                                       # delete patient4, confirming
         "0", "0"],
-        ["Confirmed bookings per MHWP", "patient6 is allocated to mhwp1", "patient2 is now disabled",
-         "Your details have been updated", "patient4 was deleted"])
+        ["Confirmed bookings per MHWP", "Lucas Martin is allocated to James Okafor", "Oliver Bennett is now disabled",
+         "Your details have been updated", "Mohammed Khan was deleted"])
 
     run("a disabled user can only log out", ["patient2", "", "0", "0"], ["Your account is disabled"])
     run("a deleted user can no longer log in", ["patient4", "", "0"], ["Invalid username or password"])

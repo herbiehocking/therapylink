@@ -87,6 +87,14 @@ def save_users(users):
     save("users", {username: user.to_dict() for username, user in users.items()})
 
 
+def name_of(username):
+    """Return a user's full name for display, e.g. 'James Okafor', or the username if they no longer exist."""
+    data = load("users").get(username)
+    if data is None:
+        return username
+    return f"{data['first_name']} {data['last_name']}"
+
+
 def prepare_data():
     """Make sure the data folder holds usable data at start-up, creating the sample data on first run."""
     if not os.path.exists(data_path("users")):

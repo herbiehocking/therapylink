@@ -1,6 +1,6 @@
 from datetime import date, datetime, timedelta
 from validation import ask_menu, ask_text, MOODS
-from storage import load, save
+from storage import load, save, name_of
 from appointments import bookings_for, format_date
 
 
@@ -33,7 +33,7 @@ def view_record(record):
         print('Notes are empty')
     else:
         for note in record['notes']:
-            print(note['mhwp'], note['timestamp'], note['text'])
+            print(name_of(note['mhwp']), note['timestamp'], note['text'])
 
 def remove_record_for(username):
     records = load('records')
@@ -48,13 +48,13 @@ def records_menu(mhwp_username, patients, records):
         print('You have no patients yet.')
         return
     while True:
-        choice = ask_menu(patients, title='Your patients: choose one')
+        choice = ask_menu([name_of(p) for p in patients], title='Your patients: choose one')
         if choice == 0:
             return
         patient = patients[choice - 1]
         record = get_record(records, patient)
         while True:
-            action = ask_menu(['Add condition', 'Add note', 'View record'], title=f'Record: {patient}')
+            action = ask_menu(['Add condition', 'Add note', 'View record'], title=f'Record: {name_of(patient)}')
             if action == 0:
                 break
             elif action == 1:

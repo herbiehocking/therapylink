@@ -153,7 +153,7 @@ def request_booking(patient, mhwp, date_str, time_str):
                 and b["time"] == time_str
                 and b["status"] in (REQUESTED, CONFIRMED)):
             raise ValidationError(
-                f"{mhwp} already has a {b['status']} appointment at "
+                f"{storage.name_of(mhwp)} already has a {b['status']} appointment at "
                 f"{format_date(date_str)} {time_str}."
             )
 
@@ -190,7 +190,7 @@ def confirm_booking(booking_id, by):
     # Send email
     _email_both(b, "Appointment confirmed",
                 lambda other, bk: (
-                    f"Your appointment with {other} on "
+                    f"Your appointment with {storage.name_of(other)} on "
                     f"{format_date(bk['date'])} at {bk['time']} is confirmed."
                 ))
     return b
@@ -215,7 +215,7 @@ def cancel_booking(booking_id, by, reason=""):
     # Send email
     _email_both(b, "Appointment cancelled",
                 lambda other, bk: (
-                        f"Your appointment with {other} on "
+                        f"Your appointment with {storage.name_of(other)} on "
                         f"{format_date(bk['date'])} at {bk['time']} was cancelled"
                         + (f" ({reason})." if reason else ".")
                 ))
@@ -310,7 +310,7 @@ def cancel_bookings_for(username, reason=""):
     for b in cancelled:
         _email_both(b, "Appointment cancelled",
                     lambda other, bk: (
-                            f"Your appointment with {other} on "
+                            f"Your appointment with {storage.name_of(other)} on "
                             f"{format_date(bk['date'])} at {bk['time']} was cancelled"
                             + (f" ({reason})." if reason else ".")
                     ))
@@ -450,7 +450,7 @@ def patient_appointments_menu(username):
             if not active:
                 print("\nYou have no upcoming appointments.")
                 continue
-            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with {b['mhwp']} ({b['status']})"
+            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with {storage.name_of(b['mhwp'])} ({b['status']})"
                       for b in active]
             pick = ask_menu(labels, title="Your appointments: choose one to cancel")
             if pick == 0:
@@ -483,7 +483,7 @@ def mhwp_appointments_menu(username):
             if not requests:
                 print("\nNo appointment requests.")
                 continue
-            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with {b['patient']}" for b in requests]
+            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with {storage.name_of(b['patient'])}" for b in requests]
             pick = ask_menu(labels, title="Appointment requests: choose one")
             if pick == 0:
                 continue
@@ -504,7 +504,7 @@ def mhwp_appointments_menu(username):
             if not confirmed:
                 print("\nNo confirmed appointments.")
                 continue
-            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with {b['patient']}" for b in confirmed]
+            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with {storage.name_of(b['patient'])}" for b in confirmed]
             pick = ask_menu(labels, title="Confirmed appointments: choose one to cancel")
             if pick == 0:
                 continue
