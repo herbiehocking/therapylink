@@ -1,7 +1,7 @@
 from datetime import date, datetime, timedelta
 from validation import ask_menu, ask_text, MOODS
 from storage import load, save
-from appointments import bookings_for
+from appointments import bookings_for, format_date
 
 
 CONDITIONS = ['Anxiety', 'Depression', 'Bipolar disorder', 'OCD', 'PTSD',
@@ -126,13 +126,12 @@ def dashboard(mhwp_user, users):
                     latest_mood = j
             print(MOODS[latest_mood['score']])
         upcoming_appointments = []
-        for j in bookings_for(i):
+        for j in bookings_for(i, upcoming_only=True):  # the shared check, so appointments already started are left out
             if j['status'] == 'requested' or j['status'] == 'confirmed':
-                if j['date'] >= date.today().isoformat():
-                    upcoming_appointments.append(j)
+                upcoming_appointments.append(j)
         if upcoming_appointments == []:
             print('No upcoming appointments have been recorded')
         else:
             print('Upcoming appointments:')
             for j in upcoming_appointments:
-                print(j['date'], j['time'], j['status'])
+                print(format_date(j['date']), j['time'], j['status'])
