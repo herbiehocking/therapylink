@@ -1,3 +1,13 @@
+# Generative AI acknowledgement:
+# The majority of this code was written by the student author.
+# ChatGPT (GPT-6.2, OpenAI, https://chatgpt.com/) was used
+# primarily for guidance, hints, explanations of Python
+# concepts, code review and debugging, as well as suggestions
+# for individual code snippets during development.
+# This acknowledgement was drafted by ChatGPT based on
+# its conversations with the student author during the
+# development of this project.
+
 import webbrowser
 from storage import load, save
 from datetime import date, datetime
@@ -55,7 +65,7 @@ def edit_details(user, fields):
         if new_value != "":
             changes[field] = new_value
     for field, value in changes.items():
-            setattr(user, field, value)
+        setattr(user, field, value)
     users = load("users")
     users[user.username] = user.to_dict()
     save("users", users)
@@ -102,8 +112,11 @@ def record_mood(user):
        print ("Your mood has been saved.")
 def write_journal(user):
     journals = load("journals")
-    timestamp = datetime.now().isoformat(timespec="seconds")
     journal_entry = ask_text("Please enter your journal entry: ")
+    if journal_entry is None:
+        return
+
+    timestamp = datetime.now().isoformat(timespec="seconds")
     if journal_entry is None:
         return
     new_journal = {
@@ -116,7 +129,7 @@ def write_journal(user):
 def view_journals(user):
     journals = load("journals")
     found = False
-    for journal in journals:
+    for journal in journals[::-1]:
         if journal["patient"] == user.username:
             found = True
             print(journal["timestamp"])
