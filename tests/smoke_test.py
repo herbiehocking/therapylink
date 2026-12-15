@@ -76,15 +76,17 @@ def main():
          "Your journal entry has been saved", "Calm and Relaxing Sleep", "calendar for the next",
          "Requested appointment"])
 
-    run("MHWP: confirm the request, calendar, inbox, records", [
+    run("MHWP: dashboard, confirm the request, calendar, inbox, records", [
         "mhwp1", "",
-        "1", "2", "1", "y",                                  # appointments: confirm the first request
+        "1",                                                 # dashboard
+        "2", "2", "1", "y",                                  # appointments: confirm the first request
         "1",                                                 # calendar
         "4", "1", "0",                                       # inbox: read the first email
         "0",                                                 # back to the MHWP menu
-        "2", "1", "1", "2", "2", "smoke test note", "3", "0", "0",  # records: condition, note, view
+        "3", "1", "1", "2", "2", "smoke test note", "3", "0", "0",  # records: condition, note, view
         "0", "0"],
-        ["Appointment confirmed.", "Your calendar for the next", "Subject: Appointment confirmed",
+        ["Amelia Hughes", "Conditions: Anxiety", "Upcoming appointments",
+         "Appointment confirmed.", "Your calendar for the next", "Subject: Appointment confirmed",
          "Depression added to record", "Note added to record", "smoke test note"])
 
     run("patient: changes survive a restart, confirmation email arrives", [

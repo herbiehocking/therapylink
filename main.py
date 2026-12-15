@@ -78,7 +78,8 @@ def menu_options(user):
             ("Summary", lambda: admin.show_admin_summary(storage.load_users())),
         ]
     if user.role == "mhwp":
-        return [  # Danny's dashboard to follow
+        return [
+            ("Dashboard", lambda: records.dashboard(user, storage.load_users())),
             ("Appointments and inbox", lambda: appointments.mhwp_appointments_menu(user.username)),
             ("Patient records", lambda: records.patients_records_menu(user, storage.load_users())),
         ]
