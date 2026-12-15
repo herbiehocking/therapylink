@@ -1,6 +1,7 @@
 from datetime import date, datetime, timedelta
-from validation import ask_menu, ask_text
+from validation import ask_menu, ask_text, MOODS
 from storage import load, save
+from appointments import bookings_for
 
 
 CONDITIONS = ['Anxiety', 'Depression', 'Bipolar disorder', 'OCD', 'PTSD',
@@ -98,3 +99,40 @@ def mood_chart(entries, today):
             print(f'{day.strftime('%a %d %b')} has no entry')
         else:
             print(f'{day.strftime('%a %d %b')} has score: {mood_bar(score)} {score}')
+
+def dashboard(mhwp_user, users):
+    patients = [i.username for i in users.values() if i.role == 'patient' and
+                i.mhwp == mhwp_user.username]
+    records = load('records')
+    moods = load('moods')
+    if not patients:
+        print('You do not have any patients yet.')
+        return
+    for i in patients:
+        print(users[i].first_name, users[i].last_name, users[i].email)
+        record = get_record(records, i)
+        print('Conditions:', ', '.join(record['conditions']) or 'none')
+        patient_moods = []
+        for j in moods:
+            if j['patient'] == i:
+                patient_moods.append(j)
+        mood_chart(patient_moods, date.today())
+        if patient_moods == []:
+            print('No moods have been recorded')
+        else:
+            latest_mood = patient_moods[0]
+            for j in patient_moods:
+                if j['date'] > latest_mood['date']:
+                    latest_mood = j
+            print(MOODS[latest_mood['score']])
+        upcoming_appointments = []
+        for j in bookings_for(i):
+            if j['status'] == 'requested' or j['status'] == 'confirmed':
+                if j['date'] >= date.today().isoformat():
+                    upcoming_appointments.append(j)
+        if upcoming_appointments == []:
+            print('No upcoming appointments have been recorded')
+        else:
+            print('Upcoming appointments:')
+            for j in upcoming_appointments:
+                print(j['date'], j['time'], j['status'])
