@@ -118,6 +118,29 @@ class AppointmentTests(unittest.TestCase):
         with self.assertRaises(appointments.ValidationError):
             appointments.cancel_booking(b["id"], "mhwp2")
 
+    def add_past_booking(self, status):
+        """Save a booking dated yesterday directly, as an old appointment would be stored."""
+        booking = {"id": 99, "patient": "patient1", "mhwp": "mhwp1",
+                   "date": (date.today() - timedelta(days=1)).isoformat(),
+                   "time": "10:00", "status": status, "cancelled_by": None}
+        appointments.save_bookings([booking])
+        return booking
+
+    def test_cannot_confirm_past(self):
+        b = self.add_past_booking(appointments.REQUESTED)
+        with self.assertRaises(appointments.ValidationError):
+            appointments.confirm_booking(b["id"], "mhwp1")
+
+    def test_cannot_cancel_past(self):
+        b = self.add_past_booking(appointments.CONFIRMED)
+        with self.assertRaises(appointments.ValidationError):
+            appointments.cancel_booking(b["id"], "patient1")
+
+    def test_upcoming_only_hides_past(self):
+        self.add_past_booking(appointments.CONFIRMED)
+        self.assertEqual(len(appointments.bookings_for("patient1")), 1)
+        self.assertEqual(appointments.bookings_for("patient1", upcoming_only=True), [])
+
     def test_cannot_cancel_twice(self):
         b = appointments.request_booking("patient1", "mhwp1", self.valid_date(), "10:00")
         appointments.cancel_booking(b["id"], "patient1")
