@@ -77,7 +77,7 @@ def patients_records_menu(mhwp_user, users):
     patients = [u.username for u in users.values() if u.role == 'patient' and
                 u.mhwp == mhwp_user.username]
     records = load('records')
-    records_menu(mhwp_user, records, patients, records)
+    records_menu(mhwp_user.username, patients, records)
 
 def mood_bar(score):
     return '#'*score
