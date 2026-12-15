@@ -60,19 +60,29 @@ def ask_email(prompt, allow_empty=False):
             else:
                 return email
 
-def ask_menu(options):
+def menu_error(highest):
+    """The one message every menu shows for a choice that is not on it."""
+    if highest == 0:
+        return "Please enter 0."
+    return f"Please enter a number from 0 to {highest}."
+
+
+def ask_menu(options, title=None, back_label="Back"):
+    """Print a numbered menu and return the number chosen, asking again until it is valid; 0 is back_label."""
+    if title:
+        print(f"\n=== {title} ===")
     for number, option in enumerate(options, start=1):
-        print(number, option)
-    print("0 Back")
+        print(f"{number}. {option}")
+    print(f"0. {back_label}")
     while True:
-        choice = input("Select an option by typing its number: ")
+        choice = input("Choose an option: ")
         try:
             choice = int(choice)
         except ValueError:
-            print("Please enter a valid number.")
+            print(menu_error(len(options)))
             continue
         if choice < 0 or choice > len(options):
-            print("Please enter a valid number.")
+            print(menu_error(len(options)))
             continue
         return choice
 
@@ -87,21 +97,22 @@ def ask_mood():
         1: "\u001b[31m"
     }
 
+    print("\n=== How are you feeling today? ===")
     for number, option in MOODS.items():
-        print(colours[number], number, option, "\u001b[0m")
-    print ("0 Back")
+        print(f"{colours[number]}{number}. {option}\u001b[0m")
+    print("0. Back")
 
     while True:
-        mood = input("Select your mood by typing its number: ")
+        mood = input("Choose an option: ")
         try:
             mood = int(mood)
         except ValueError:
-            print("Please enter a valid number.")
+            print(menu_error(len(MOODS)))
             continue
         if mood == 0:
             return None
         elif mood not in MOODS:
-            print("Please enter a valid number.")
+            print(menu_error(len(MOODS)))
             continue
         else:
             return mood

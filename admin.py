@@ -25,7 +25,7 @@ def change_user_status(users):
         for user in eligible
     ]
 
-    choice = ask_menu(options)
+    choice = ask_menu(options, title="Choose a user to disable or enable")
     if choice == 0:
         return
 
@@ -57,7 +57,7 @@ def edit_user_details(users):
     choice = ask_menu([
         f"{user.username} ({user.role})"
         for user in eligible
-    ])
+    ], title="Choose a user to edit")
     if choice == 0:
         return
 
@@ -118,7 +118,7 @@ def delete_user(users):
     choice = ask_menu([
         f"{user.username} ({user.role})"
         for user in eligible
-    ])
+    ], title="Choose a user to delete")
     if choice == 0:
         return
 
@@ -126,8 +126,7 @@ def delete_user(users):
     user = eligible[choice - 1]
     confirm = ask_menu([
         f"Yes, delete {user.username}",
-        "No, go back",
-    ])
+    ], title=f"Delete {user.username}? This cannot be undone")
     if confirm != 1:
         return
 
@@ -169,7 +168,7 @@ def allocate_patient(users):
     patient_choice = ask_menu([
         f"{patient.username} ({patient.first_name} {patient.last_name})"
         for patient in patients
-    ])
+    ], title="Choose a patient to allocate")
     if patient_choice == 0:
         return
     patient = patients[patient_choice - 1]
@@ -177,7 +176,7 @@ def allocate_patient(users):
     mhwp_choice = ask_menu([
         f"{mhwp.username} ({mhwp.first_name} {mhwp.last_name})"
         for mhwp in mhwps
-    ])
+    ], title=f"Choose an MHWP for {patient.username}")
     if mhwp_choice == 0:
         return
     new_mhwp = mhwps[mhwp_choice - 1]

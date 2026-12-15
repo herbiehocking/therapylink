@@ -8,6 +8,7 @@ import admin
 import appointments
 import records
 import storage
+import validation
 import wellbeing
 
 LOG_FILE = os.path.join(storage.DATA_DIR, "app.log")
@@ -34,22 +35,6 @@ def setup_logging():
                         filename=LOG_FILE,
                         filemode="a",
                         format="%(asctime)s - %(module)s - %(levelname)s - %(message)s")
-
-
-def show_menu(title, labels, back_label):
-    """Print a numbered menu and return the number chosen, asking again until it is valid; 0 is back_label."""
-    print(f"\n=== {title} ===")
-    for number, label in enumerate(labels, start=1):
-        print(f"{number}. {label}")
-    print(f"0. {back_label}")
-    while True:
-        choice = input("Choose an option: ").strip()
-        if choice.isdigit() and int(choice) <= len(labels):
-            return int(choice)
-        if labels:
-            print(f"Please enter a number from 0 to {len(labels)}.")
-        else:
-            print("Please enter 0.")
 
 
 def login(users):
@@ -113,10 +98,10 @@ def role_menu(username):
         title = f"{ROLE_TITLES[user.role]} menu: {user.full_name()}"
         if user.disabled:
             print("\nYour account is disabled, so you can only log out. Please contact the admin.")
-            show_menu(title, [], "Logout")
+            validation.ask_menu([], title, back_label="Logout")
             return user
         options = menu_options(user)
-        choice = show_menu(title, [label for label, action in options], "Logout")
+        choice = validation.ask_menu([label for label, action in options], title, back_label="Logout")
         if choice == 0:
             return user
         label, action = options[choice - 1]

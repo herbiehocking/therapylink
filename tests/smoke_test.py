@@ -79,7 +79,7 @@ def main():
     run("MHWP: dashboard, confirm the request, calendar, inbox, records", [
         "mhwp1", "",
         "1",                                                 # dashboard
-        "2", "2", "1", "y",                                  # appointments: confirm the first request
+        "2", "2", "1", "1",                                  # appointments: confirm the first request
         "1",                                                 # calendar
         "4", "1", "0",                                       # inbox: read the first email
         "0",                                                 # back to the MHWP menu

@@ -91,7 +91,7 @@ def record_mood(user):
        for mood in moods:
            if mood["patient"] == user.username and mood["date"] == today:
                print("You have already recorded a mood for today. Please select whether you would like to replace it.")
-               choice = ask_menu(["Replace existing mood", "Keep existing mood"])
+               choice = ask_menu(["Replace existing mood", "Keep existing mood"], title="Today's mood is already recorded")
                if choice != 1:
                    return
                else:
@@ -142,7 +142,7 @@ def search_meditation():
     titles = []
     for meditation in results:
         titles.append(meditation["title"])
-    choice = ask_menu(titles)
+    choice = ask_menu(titles, title="Matching exercises: choose one to open")
     if choice == 0:
         return
     url = results[choice - 1]["url"]
