@@ -64,12 +64,13 @@ def records_menu(mhwp_username, patients, records):
                 break
             elif action == 1:
                 condition = ask_condition()
-                if condition is not None:
-                    add_condition_to_record(record, condition)
+                if condition is not None and add_condition_to_record(record, condition):
+                    save('records', records)  # save straight away, so nothing is lost on closing
             elif action == 2:
                 text = ask_text('Note (0 to go back): ')
                 if text is not None:
                     add_note_to_record(record, mhwp_username, text)
+                    save('records', records)
             elif action == 3:
                 view_record(record)
 
