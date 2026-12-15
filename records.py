@@ -1,7 +1,13 @@
 from datetime import date, datetime, timedelta
+<<<<<<< Updated upstream
 from validation import ask_menu, ask_text
 from storage import load, save
 
+=======
+from validation import ask_menu, ask_text, MOODS
+from storage import load, save
+from appointments import bookings_for
+>>>>>>> Stashed changes
 
 CONDITIONS = ['Anxiety', 'Depression', 'Bipolar disorder', 'OCD', 'PTSD',
               'Panic disorder', 'Eating disorder', 'Insomnia', 'ADHD', 'Schizophrenia']
@@ -74,26 +80,84 @@ def records_menu(mhwp_username, patients, records):
                 view_record(record)
 
 def patients_records_menu(mhwp_user, users):
+<<<<<<< Updated upstream
     patients = [u.username for u in users.values() if u.role == 'patient' and
                 u.mhwp == mhwp_user.username]
     records = load('records')
     records_menu(mhwp_user, records, patients, records)
+=======
+    patients = [i.username for i in users.values() if i.role == 'patient' and
+                i.mhwp == mhwp_user.username]
+    records = load('records')
+    records_menu(mhwp_user, patients, records)
+>>>>>>> Stashed changes
 
 def mood_bar(score):
     return '#'*score
 
 def scores_by_date(entries):
     result = {}
+<<<<<<< Updated upstream
     for entry in entries:
         result[entry['date']] = entry['score']
+=======
+    for i in entries:
+        result[i['date']] = i['score']
+>>>>>>> Stashed changes
     return result
 
 def mood_chart(entries, today):
     scores = scores_by_date(entries)
+<<<<<<< Updated upstream
     for day_ago in range(13,-1,-1):
         day = today - timedelta(days=day_ago)
+=======
+    for i in range(13,-1,-1):
+        day = today - timedelta(days=i)
+>>>>>>> Stashed changes
         score = scores.get(day.isoformat())
         if score is None:
             print(f'{day.strftime('%a %d %b')} has no entry')
         else:
+<<<<<<< Updated upstream
             print(f'{day.strftime('%a %d %b')} has score: {mood_bar(score)} {score}')
+=======
+            print(f'{day.strftime('%a %d %b')} has score: {mood_bar(score)} {score}')
+
+def dashboard(mhwp_user, users):
+    patients = [i.username for i in users.values() if i.role == 'patient' and
+                i.mhwp == mhwp_user.username]
+    records = load('records')
+    moods = load('moods')
+    if not patients:
+        print('You do not have any patients yet.')
+        return
+    for i in patients:
+        print(users[i].first_name, users[i].last_name, users[i].email)
+        record = get_record(records, i)
+        print('Conditions:', ', '.join(record['conditions']) or 'none')
+        patient_moods = []
+        for j in moods:
+            if j['patient'] == i:
+                patient_moods.append(j)
+        mood_chart(patient_moods, date.today())
+        if patient_moods == []:
+            print('No moods have been recorded')
+        else:
+            latest_mood = patient_moods[0]
+            for j in patient_moods:
+                if j['date'] > latest_mood['date']:
+                    latest_mood = j
+            print(MOODS[latest_mood['score']])
+        upcoming_appointments = []
+        for j in bookings_for(i):
+            if j['status'] == 'requested' or j['status'] == 'confirmed':
+                if j['date'] >= date.today().isoformat():
+                    upcoming_appointments.append(j)
+        if upcoming_appointments == []:
+            print('No upcoming appointments have been recorded')
+        else:
+            print('Upcoming appointments:')
+            for j in upcoming_appointments:
+                print(j['date'], j['time'], j['status'])
+>>>>>>> Stashed changes
