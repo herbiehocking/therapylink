@@ -4,6 +4,7 @@ import logging
 import os
 import sys
 
+import appointments
 import storage
 import wellbeing
 
@@ -69,14 +70,17 @@ def menu_options(user):
     if user.role == "admin":
         return []  # Nathan's admin features
     if user.role == "mhwp":
-        return []  # Yuhan's calendar and inbox, Danny's records and dashboard
-    return [  # Yuhan's appointments and inbox to follow
+        return [  # Danny's records and dashboard to follow
+            ("Appointments and inbox", lambda: appointments.mhwp_appointments_menu(user.username)),
+        ]
+    return [
         ("Edit my details",
          lambda: wellbeing.edit_details(user, ["first_name", "last_name", "email", "emergency_email"])),
         ("Record today's mood", lambda: wellbeing.record_mood(user)),
         ("Write a journal entry", lambda: wellbeing.write_journal(user)),
         ("Read my journal", lambda: wellbeing.view_journals(user)),
         ("Search meditation and relaxation exercises", wellbeing.search_meditation),
+        ("Appointments and inbox", lambda: appointments.patient_appointments_menu(user.username)),
     ]
 
 
