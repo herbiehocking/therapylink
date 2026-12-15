@@ -5,6 +5,7 @@ import os
 import sys
 
 import appointments
+import records
 import storage
 import wellbeing
 
@@ -70,8 +71,9 @@ def menu_options(user):
     if user.role == "admin":
         return []  # Nathan's admin features
     if user.role == "mhwp":
-        return [  # Danny's records and dashboard to follow
+        return [  # Danny's dashboard to follow
             ("Appointments and inbox", lambda: appointments.mhwp_appointments_menu(user.username)),
+            ("Patient records", lambda: records.patients_records_menu(user, storage.load_users())),
         ]
     return [
         ("Edit my details",
