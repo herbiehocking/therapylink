@@ -1,6 +1,7 @@
 from datetime import date, datetime, timedelta
-from validation import ask_menu, ask_text
+from validation import ask_menu, ask_text, MOODS
 from storage import load, save
+from appointments import bookings_for, format_date
 
 
 CONDITIONS = ['Anxiety', 'Depression', 'Bipolar disorder', 'OCD', 'PTSD',
@@ -90,11 +91,73 @@ def scores_by_date(entries):
     return result
 
 def mood_chart(entries, today):
+    """Return a patient's last 14 days of moods as a text bar chart, with the average and lowest score underneath."""
     scores = scores_by_date(entries)
-    for day_ago in range(13,-1,-1):
+    lines = []
+    recorded = []  # (score, day) for each day with an entry
+    for day_ago in range(13, -1, -1):
         day = today - timedelta(days=day_ago)
+        label = day.strftime('%a %d %b')
         score = scores.get(day.isoformat())
         if score is None:
-            print(f'{day.strftime('%a %d %b')} has no entry')
+            lines.append(f'  {label}  {"":6}  -  no entry')
         else:
-            print(f'{day.strftime('%a %d %b')} has score: {mood_bar(score)} {score}')
+            recorded.append((score, day))
+            lines.append(f'  {label}  {mood_bar(score):6}  {score}  {MOODS[score]}')
+    if recorded:
+        average = sum(score for score, day in recorded) / len(recorded)
+        lowest, lowest_day = min(recorded, key=lambda pair: pair[0])
+        lines.append(f'  Average {average:.1f} ({MOODS[round(average)]}), '
+                     f'lowest {lowest} on {lowest_day.strftime("%a %d %b")}')
+    else:
+        lines.append('  No moods recorded in the last 14 days.')
+    return '\n'.join(lines)
+
+def latest_mood(patient_moods):
+    """Return the most recent entry from one patient's moods, or None if they have none."""
+    if not patient_moods:
+        return None
+    return max(patient_moods, key=lambda mood: mood['date'])
+
+def upcoming_appointments(username):
+    """Return a patient's requested or confirmed appointments that have not started yet, soonest first."""
+    return [b for b in bookings_for(username, upcoming_only=True)  # the shared check
+            if b['status'] in ('requested', 'confirmed')]
+
+def dashboard(mhwp_user, users):
+    """Show an MHWP a summary table of all their patients, then each patient's details and 14-day mood chart."""
+    patients = [i.username for i in users.values() if i.role == 'patient' and
+                i.mhwp == mhwp_user.username]
+    records = load('records')
+    moods = load('moods')
+    if not patients:
+        print('You do not have any patients yet.')
+        return
+
+    rows = [('Patient', 'Conditions', 'Latest mood', 'Next appointment')]
+    for i in patients:
+        latest = latest_mood([m for m in moods if m['patient'] == i])
+        upcoming = upcoming_appointments(i)
+        rows.append((
+            users[i].full_name(),
+            ', '.join(get_record(records, i)['conditions']) or 'none',
+            f"{MOODS[latest['score']]}, {date.fromisoformat(latest['date']):%d %b}" if latest else 'none',
+            f"{format_date(upcoming[0]['date'])} {upcoming[0]['time']}" if upcoming else 'none',
+        ))
+    widths = [max(len(row[column]) for row in rows) for column in range(3)]  # fit each column to its contents
+    print(f'\n=== Dashboard: {len(patients)} patient(s) ===')
+    for row in rows:
+        print('  '.join(text.ljust(width) for text, width in zip(row, widths)) + '  ' + row[3])
+
+    for i in patients:
+        print(f'\n--- {users[i].full_name()} ({users[i].email}) ---')
+        print('Conditions:', ', '.join(get_record(records, i)['conditions']) or 'none')
+        print('Mood over the last 14 days:')
+        print(mood_chart([m for m in moods if m['patient'] == i], date.today()))
+        upcoming = upcoming_appointments(i)
+        if not upcoming:
+            print('No upcoming appointments.')
+        else:
+            print('Upcoming appointments:')
+            for b in upcoming:
+                print(f"  {format_date(b['date'])} {b['time']} ({b['status']})")
