@@ -5,6 +5,7 @@ import os
 import sys
 
 import storage
+import wellbeing
 
 LOG_FILE = os.path.join(storage.DATA_DIR, "app.log")
 
@@ -69,7 +70,14 @@ def menu_options(user):
         return []  # Nathan's admin features
     if user.role == "mhwp":
         return []  # Yuhan's calendar and inbox, Danny's records and dashboard
-    return []  # Haytham's wellbeing features, Yuhan's appointments and inbox
+    return [  # Yuhan's appointments and inbox to follow
+        ("Edit my details",
+         lambda: wellbeing.edit_details(user, ["first_name", "last_name", "email", "emergency_email"])),
+        ("Record today's mood", lambda: wellbeing.record_mood(user)),
+        ("Write a journal entry", lambda: wellbeing.write_journal(user)),
+        ("Read my journal", lambda: wellbeing.view_journals(user)),
+        ("Search meditation and relaxation exercises", wellbeing.search_meditation),
+    ]
 
 
 def run_option(label, action):
