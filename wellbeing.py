@@ -90,7 +90,7 @@ def record_mood(user):
     if score is None:
         return
     else:
-       comment = input("Write an optional comment to describe your mood, or press Enter if you wish not to, or press 0 to cancel.").strip()
+       comment = input("Write an optional comment to describe your mood, or press Enter if you wish not to, or press 0 to cancel.\nComment: ").strip()
        if comment == "0":
             return
        new_mood = {
