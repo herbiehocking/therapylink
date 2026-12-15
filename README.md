@@ -9,13 +9,17 @@ A command-line mental health management system for COMP0066. Patients, mental he
 
 ## Running
 
-Requires core Python only (plus NumPy and Pandas, which the assessor's machine has).
+Requires Python 3.13 or later, with nothing else to install. From the `therapylink` folder:
 
 ```
-python3 main.py
+python3 main.py           start TherapyLink
+python3 main.py --reset   replace all saved data with the sample data
+python3 main.py --help    show the help
 ```
 
-Logins: `admin`, `patient1`, `patient2`, ..., `mhwp1`, `mhwp2`, ..., all with an empty password.
+Logins: `admin`, `patient1` to `patient6` and `mhwp1` to `mhwp3`, all with an empty password (just press Enter).
+
+The first run creates realistic sample data in a `data/` folder next to `main.py`. Everything is saved straight away, and errors are logged to `data/app.log`.
 
 ## Contributing
 
