@@ -72,8 +72,8 @@ CRISIS_SUPPORT = (
     "  - Samaritans are there day or night: call 116 123 (free)."
 )
 
-NOT_A_DIAGNOSIS = ("* This is a screening questionnaire, not a diagnosis. "
-                   "Your MHWP will see your results.")
+NOT_A_DIAGNOSIS = ("(*This is a screening questionnaire, not a diagnosis. "
+                   "Your MHWP will see your results.)")
 
 
 def total_score(answers):
@@ -106,8 +106,8 @@ def ask_questionnaire(code):
     scores (0 to 3), or None if the patient cancels."""
     questionnaire = QUESTIONNAIRES[code]
     questions = questionnaire["questions"]
-    print("\n" + style(NOT_A_DIAGNOSIS, "italic"))
-    print(f"{questionnaire['name']}: {INTRO}")
+    print(f"\n{questionnaire['name']}: {INTRO}")
+    print(style(NOT_A_DIAGNOSIS, "italic", "grey"))
     answers = []
     for number, question in enumerate(questions, start=1):
         choice = ask_menu(ANSWERS, back_label="Cancel",
