@@ -5,6 +5,7 @@ from datetime import date, timedelta
 from appointments import (bookings_for, cancel_bookings_for,
                           remove_appointments_for)
 from records import remove_record_for
+from screening import remove_screenings_for
 
 
 def is_admin(user):
@@ -161,6 +162,7 @@ def delete_user(admin_user, users):
                 patient.mhwp = None
     else:
         remove_wellbeing_for(user.username)
+        remove_screenings_for(user.username)
         remove_record_for(user.username)
 
     remove_appointments_for(user.username)

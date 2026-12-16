@@ -130,8 +130,21 @@ class RecordsTests(unittest.TestCase):
     def test_dashboard_says_none_for_missing_data(self):
         oliver_row = [line for line in self.dashboard_output().splitlines()
                       if line.startswith("Oliver Bennett")][0]
-        # no conditions, moods or appointments
-        self.assertEqual(oliver_row.split().count("none"), 3)
+        # no conditions, moods, questionnaires or appointments
+        self.assertEqual(oliver_row.split().count("none"), 5)
+
+    def test_dashboard_shows_questionnaire_scores_and_history(self):
+        storage.save("screenings", [
+            {"patient": "patient1", "questionnaire": "PHQ-9",
+             "timestamp": "2026-11-18T18:30:00", "answers": [1] * 7 + [0, 0]},
+            {"patient": "patient1", "questionnaire": "PHQ-9",
+             "timestamp": "2026-12-02T18:30:00",
+             "answers": [2] * 6 + [1, 0, 0]}])
+        output = self.dashboard_output()
+        self.assertIn("13 (Moderate)", output)
+        self.assertIn("PHQ-9: 7 (Mild) on 18 Nov -> 13 (Moderate) on 02 Dec, "
+                      "up 6", output)
+        self.assertIn("No questionnaires completed.", output)  # Oliver
 
     def test_dashboard_only_shows_the_mhwps_own_patients(self):
         self.assertNotIn("Chloe Wright", self.dashboard_output())

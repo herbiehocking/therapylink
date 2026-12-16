@@ -2,6 +2,7 @@ from datetime import date, datetime, timedelta
 from validation import ask_menu, ask_text, MOODS
 from storage import load, save, name_of
 from appointments import bookings_for, format_date, format_timestamp
+import screening
 
 
 # The predefined conditions an MHWP can choose from (a tuple, so the list
@@ -150,7 +151,7 @@ def upcoming_appointments(username):
 
 def dashboard(mhwp_user, users):
     """Show an MHWP a summary table of all their patients, then each
-    patient's details and 14-day mood chart."""
+    patient's details, 14-day mood chart and questionnaire results."""
     patients = [i.username for i in users.values() if i.role == 'patient' and
                 i.mhwp == mhwp_user.username]
     records = load('records')
@@ -159,7 +160,8 @@ def dashboard(mhwp_user, users):
         print('You do not have any patients yet.')
         return
 
-    rows = [('Patient', 'Conditions', 'Latest mood', 'Next appointment')]
+    rows = [('Patient', 'Conditions', 'Latest mood', 'PHQ-9', 'GAD-7',
+             'Next appointment')]
     for i in patients:
         latest = latest_mood([m for m in moods if m['patient'] == i])
         upcoming = upcoming_appointments(i)
@@ -169,16 +171,19 @@ def dashboard(mhwp_user, users):
             (f"{MOODS[latest['score']]}, "
              f"{date.fromisoformat(latest['date']):%d %b}"
              if latest else 'none'),
+            screening.latest_summary(i, 'PHQ-9'),
+            screening.latest_summary(i, 'GAD-7'),
             (f"{format_date(upcoming[0]['date'])} {upcoming[0]['time']}"
              if upcoming else 'none'),
         ))
-    # fit each column to its contents
-    widths = [max(len(row[column]) for row in rows) for column in range(3)]
+    # fit each column but the last to its contents
+    widths = [max(len(row[column]) for row in rows)
+              for column in range(len(rows[0]) - 1)]
     print(f'\n=== Dashboard: {len(patients)} patient(s) ===')
     for row in rows:
         print('  '.join(text.ljust(width)
                         for text, width in zip(row, widths))
-              + '  ' + row[3])
+              + '  ' + row[-1])
 
     for i in patients:
         print(f'\n--- {users[i].full_name()} ({users[i].email}) ---')
@@ -187,6 +192,15 @@ def dashboard(mhwp_user, users):
         print('Mood over the last 14 days:')
         print(mood_chart([m for m in moods if m['patient'] == i],
                          date.today()))
+        history = [screening.history_line(i, code)
+                   for code in screening.QUESTIONNAIRES]
+        history = [line for line in history if line]
+        if history:
+            print('Questionnaires (higher scores mean more symptoms):')
+            for line in history:
+                print('  ' + line)
+        else:
+            print('No questionnaires completed.')
         upcoming = upcoming_appointments(i)
         if not upcoming:
             print('No upcoming appointments.')

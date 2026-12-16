@@ -20,6 +20,7 @@ role menu, reloading the user each time so every saved change shows
   admin   -> allocate | edit | delete | disable or enable | summary
   patient -> edit details | record mood | write journal | read journal | meditation search
              | appointments and inbox: book | my appointments (cancel) | inbox
+             | questionnaires: PHQ-9 | GAD-7 | my past results
   mhwp    -> dashboard | patient records
              | appointments and inbox: calendar | requests (confirm or cancel)
                | confirmed (cancel) | inbox
@@ -39,7 +40,8 @@ every change is saved straight away
 | `wellbeing.py` | Haytham | Patient details, mood, journal, meditation search and its catalogue |
 | `appointments.py` | Yuhan | Bookings, date and time checks, `SLOT_TIMES`, the calendar, emails and the inbox |
 | `records.py` | Danny | `CONDITIONS`, patient records, the MHWP dashboard and mood chart |
-| `test_admin.py`, `test_appointments.py`, `test_records.py`, `test_validation.py` | Herbie, Yuhan | Unit tests (`python3 -m unittest discover`) |
+| `screening.py` | Herbie | The PHQ-9 and GAD-7 questionnaires (`QUESTIONNAIRES`), scoring, severity bands, crisis contacts, and patients' results |
+| `test_admin.py`, `test_appointments.py`, `test_records.py`, `test_screening.py`, `test_validation.py` | Herbie, Yuhan | Unit tests (`python3 -m unittest discover`) |
 | `tests/smoke_test.py` | Herbie | A walkthrough that runs `main.py` as a user would, for every role |
 
 ### Data
@@ -84,13 +86,15 @@ Everything lives in `data/`, next to `main.py`, which is not committed: `storage
 
 **`emails.json`**: a list of `id`, `to` (username), `subject`, `body`, `timestamp` and `read` (true/false). Each email is also written as a text file in `data/outbox/`.
 
+**`screenings.json`**: a list of questionnaire results: `patient`, `questionnaire` (`PHQ-9` or `GAD-7`), `timestamp` and `answers` (one score from 0 to 3 per question). Totals and severity bands are worked out from the answers when shown.
+
 **`counters.json`**: the last id used for `bookings` and `emails`, so an id is never reused.
 
 **`app.log`**: logins (and failed attempts), logouts, resets, unreadable files and unexpected errors (with full details); never passwords.
 
 **Unreadable files** are never deleted: `storage.py` keeps them as `<name>.json.broken-<date>-<time>`, warns the user and starts that file again.
 
-**Sample data** (created on first run, or with `python3 main.py --reset`): `admin`, `mhwp1` to `mhwp3` and `patient1` to `patient6`, with realistic names and emails; patients 1 to 5 allocated and `patient6` unallocated for the admin to allocate; 14 days of moods for patients 1 to 5, each with a different trend; a few journal entries and records; requested and confirmed bookings this week and next, and one cancelled. Everything is dated from today, so it always looks current.
+**Sample data** (created on first run, or with `python3 main.py --reset`): `admin`, `mhwp1` to `mhwp3` and `patient1` to `patient6`, with realistic names and emails; patients 1 to 5 allocated and `patient6` unallocated for the admin to allocate; 14 days of moods for patients 1 to 5, each with a different trend; a few journal entries, records and past PHQ-9 and GAD-7 results; requested and confirmed bookings this week and next, and one cancelled. Everything is dated from today, so it always looks current.
 
 ### Shared constants
 
@@ -101,6 +105,7 @@ Each is defined once, in its owner's file, and imported wherever it is needed. T
 | `MOODS` | `validation.py` (Haytham) | Six levels, best first: 6 Dark green (very good), 5 Light green (good), 4 Yellow (okay), 3 Orange (low), 2 Red (bad), 1 Dark red (very bad) |
 | `CONDITIONS` | `records.py` (Danny) | Anxiety, Depression, Bipolar disorder, OCD, PTSD, Panic disorder, Eating disorder, Insomnia, ADHD, Schizophrenia |
 | `SLOT_TIMES` | `appointments.py` (Yuhan) | One-hour slots starting `09:00` to `15:00` (the last ends at 16:00), Monday to Friday |
+| `QUESTIONNAIRES` | `screening.py` (Herbie) | The PHQ-9 (9 questions) and GAD-7 (7 questions), each answered `Not at all` (0) to `Nearly every day` (3), with their official severity bands |
 
 ## Code interface
 
@@ -127,6 +132,8 @@ Functions used outside their own file. `main.py` also calls each feature's menu 
 | `remove_appointments_for(username)` | Yuhan | Username | Deletes their bookings and their inbox |
 | `remove_wellbeing_for(username)` | Haytham | Patient username | Deletes their moods and journal |
 | `remove_record_for(username)` | Danny | Patient username | Deletes their record |
+| `remove_screenings_for(username)` | Herbie | Patient username | Deletes their questionnaire results |
+| `latest_summary(username, code)`, `history_line(username, code)` | Herbie | Patient username, `PHQ-9` or `GAD-7` | The latest score and band, e.g. `13 (Moderate)`, or every result with the change since the first, for the dashboard |
 
 Nathan's code reuses everyone else's: reallocation calls `cancel_bookings_for`; delete calls `cancel_bookings_for` and then every `remove_..._for`; editing calls `edit_details`.
 
@@ -148,13 +155,14 @@ Nathan's code reuses everyone else's: reallocation calls `cancel_bookings_for`; 
 - **Disabled users** can log in and log out, nothing else. The admin cannot be disabled, deleted or edited.
 - **Disabled MHWPs** cannot take new bookings or new patients; their patients are told to contact the admin.
 - **Allocation**: one MHWP per patient. Reallocating cancels the patient's upcoming bookings with the old MHWP and emails both.
-- **Deleting a patient** cancels their upcoming bookings (emailing the MHWP), then removes them and everything linked to them: bookings, emails, moods, journal and record.
+- **Deleting a patient** cancels their upcoming bookings (emailing the MHWP), then removes them and everything linked to them: bookings, emails, moods, journal, record and questionnaire results.
 - **Deleting an MHWP** cancels their upcoming bookings (emailing each patient), leaves their patients unallocated, then removes them.
 - **Booking**: only an allocated patient can book, with their own MHWP; slots from `SLOT_TIMES`, from tomorrow up to four weeks ahead; a slot that is already requested or confirmed cannot be booked again.
 - **Cancelling**: the patient can cancel a requested or confirmed booking; the MHWP can confirm or cancel a request and cancel a confirmed booking. Past appointments cannot be changed.
 - **Emails**: every confirmation and every cancellation emails both the patient and the MHWP.
 - **Current week** means Monday to Sunday of the week containing today.
 - **Mood**: one entry per day; entering it again replaces today's after asking.
+- **Questionnaires**: one PHQ-9 and one GAD-7 per day; retaking asks first, then replaces today's result. Any answer above `Not at all` to PHQ-9 question 9 (thoughts of self-harm) shows crisis contacts at once: 999, NHS 111 and Samaritans (116 123). Results say they are a screening, not a diagnosis.
 - **Records**: an MHWP only sees and edits their own patients.
 - **Realistic data**: names use letters, spaces, hyphens and apostrophes (2 to 30 characters); emails have one `@`, a name and a domain containing a dot; dates must exist on the calendar; conditions come only from `CONDITIONS`.
 - **Persistence**: every change is saved straight away, so closing the app never loses anything.

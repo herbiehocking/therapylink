@@ -33,6 +33,7 @@ Run on Wed 16 Dec 2026 against `main` at `19e3e60` (the branch that added this c
 - **Python 3.13** (the lab version): GitHub ran the unit tests, the walkthrough and the PEP 8 check on fresh Ubuntu and Windows machines for the same code, and all passed.
 - **One expected result was corrected** while running (M1): free slots today show `-`, but today's own appointments still show `R` or `C`, so the MHWP can see them.
 - **Registration** (R1 to R4) was added afterwards, at the module leader's request on the forum, and its rows were run the same way.
+- **Questionnaires** (Q1 to Q8) were added later as an extra feature, and their rows were run the same way.
 - **Not yet checked:** a clean-machine install (I1) and the mood colours on a Windows console.
 
 ## Login and logout
@@ -104,8 +105,23 @@ The module leader confirmed on the forum that users must be able to create an ac
 | M4 | (c)c Add a note to a patient's record | mhwp1: 3, choose Amelia Hughes, 2, `Discussed sleep routine`; then 3 (View record) | `Note added to record`; the record shows the note with the date, time and `James Okafor` | *MHWP: dashboard, ..., records* | Pass |
 | M5 | (c)c, (c)d Add a condition from the predefined list | mhwp1: 3, Amelia Hughes, 1, choose Depression; then 1, Depression again | `Depression added to record`; then `Depression is already in record` | *MHWP: dashboard, ..., records* | Pass |
 | M6 | An MHWP only sees their own patients | mhwp1: 3 and 1 | Only Amelia Hughes and Oliver Bennett | `test_dashboard_only_shows_the_mhwps_own_patients` | Pass |
-| M7 | (c)e Dashboard: summary of all patients and a mood chart per patient | mhwp1: 1 | A table (patient, conditions, latest mood, next appointment), then for each patient their conditions, a 14-day mood bar chart with the average and lowest, and upcoming appointments | `test_dashboard_summary_shows_each_patient`, mood chart tests, *MHWP: dashboard, ...* | Pass |
+| M7 | (c)e Dashboard: summary of all patients and a mood chart per patient | mhwp1: 1 | A table (patient, conditions, latest mood, PHQ-9, GAD-7, next appointment), then for each patient their conditions, a 14-day mood bar chart with the average and lowest, their questionnaire history, and upcoming appointments | `test_dashboard_summary_shows_each_patient`, mood chart tests, *MHWP: dashboard, ...* | Pass |
 | M8 | An MHWP with no patients | Admin: 1, 5 (Ella O'Brien), 1 (James Okafor), so mhwp3 has no patients. Log in as mhwp3: 1, then 3 | `You do not have any patients yet.` on the dashboard and `You have no patients yet.` in records | `test_dashboard_says_none_for_missing_data` | Pass |
+
+## Questionnaires (extra feature)
+
+The PHQ-9 (depression) and GAD-7 (anxiety) are the standard screening questionnaires used by NHS Talking Therapies.
+
+| ID | Requirement | Steps | Expected | Automated | Result |
+|---|---|---|---|---|---|
+| Q1 | A patient completes the PHQ-9 | patient3: 7, 1; answer `2` (Several days) to questions 1 to 8 and `1` (Not at all) to question 9 | Each question shows as `PHQ-9 question 1 of 9: ...`; then `Your PHQ-9 score is 8 out of 27: Mild.` and the not-a-diagnosis note; no crisis contacts | `test_completing_shows_the_score_and_band`, *patient: questionnaires, ...* | Pass |
+| Q2 | A patient completes the GAD-7 | patient4: 7, 2; answer `4` (Nearly every day) to all 7 | `Your GAD-7 score is 21 out of 21: Severe.` | band boundary tests in `test_screening.py` | Pass |
+| Q3 | Crisis contacts for PHQ-9 question 9 | patient4: 7, 1; answer `1` to questions 1 to 8 and `3` to question 9 | The score, then the crisis contacts: 999, NHS 111 and Samaritans 116 123 | `test_crisis_contacts_shown_for_phq9_question_9`, *patient: questionnaires, ...* | Pass |
+| Q4 | One of each per day: asks before replacing | After Q1, patient3: 7, 1, then 2 (Keep); then 7, 1, 1 (Replace) and answer `1` to all | Keep changes nothing; Replace saves the new result (`0 out of 27: Minimal`) as today's only PHQ-9 | `test_asks_before_replacing_today_and_keep_changes_nothing`, `test_same_day_result_is_replaced` | Pass |
+| Q5 | Cancelling part-way saves nothing | patient6: 7, 2; answer two questions, then `0` | `Questionnaire cancelled: nothing was saved.` | `test_cancel_part_way_returns_none` | Pass |
+| Q6 | A patient sees their past results | patient1: 7, 3; then patient6: 7, 3 | Amelia's sample results, oldest first, e.g. `PHQ-9  6/27  Mild`; patient6: `You have not completed any questionnaires yet.` | `test_past_results_screen` | Pass |
+| Q7 | The MHWP sees scores and trends | After Q2 and Q4, mhwp2: 1 | PHQ-9 and GAD-7 columns in the table (`0 (Minimal)`, `21 (Severe)`), and each patient's history with the change, e.g. `PHQ-9: 7 (Mild) on 18 Nov -> 13 (Moderate) on 02 Dec, up 6` | `test_dashboard_shows_questionnaire_scores_and_history` | Pass |
+| Q8 | Deleting a patient removes their results | Admin: 3, 7 (Mohammed Khan), 1 | `Mohammed Khan was deleted.`; none of his results remain | `test_results_oldest_first_and_removed_on_delete` | Pass |
 
 ## Persistence
 
@@ -135,7 +151,7 @@ The module leader confirmed on the forum that users must be able to create an ac
 
 | ID | Case | Steps | Expected | Automated | Result |
 |---|---|---|---|---|---|
-| E1 | Empty input, spaces only, letters or a huge number at a menu | patient1: press Enter, type spaces, `abc`, `99999999999` | `Please enter a number from 0 to 6.` and the same menu prompt again | *patient: every feature, and bad menu input* | Pass |
+| E1 | Empty input, spaces only, letters or a huge number at a menu | patient1: press Enter, type spaces, `abc`, `99999999999` | `Please enter a number from 0 to 7.` and the same menu prompt again | *patient: every feature, and bad menu input* | Pass |
 | E2 | Ctrl+C, or the input ending mid-session | At any prompt press Ctrl+C | `Thank you for using TherapyLink.`; no traceback | *input ending mid-session closes cleanly* | Pass |
 | E3 | A data file is corrupt | Quit, write `{this is not json` into `data/moods.json`, start again | `Warning: the moods data could not be read, so it has been reset. It was kept as moods.json.broken-<date>-<time> in the data folder.`; the app works | *a corrupt data file is backed up and reset* | Pass |
 | E4 | The data folder is deleted | Quit, delete `data/`, start again | `First run: sample users and data have been created.` | *first run creates the sample data, ...* | Pass |
