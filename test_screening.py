@@ -154,6 +154,28 @@ class SavedResultTests(unittest.TestCase):
         self.assertIn("PHQ-9  18/27  Moderately severe",
                       self.run_menu(screening.view_results, []))
 
+    def test_latest_summary_and_history(self):
+        self.assertEqual(screening.latest_summary("patient1", "GAD-7"), "none")
+        self.assertIsNone(screening.history_line("patient1", "GAD-7"))
+        storage.save("screenings", [
+            {"patient": "patient1", "questionnaire": "GAD-7",
+             "timestamp": "2026-12-01T09:00:00", "answers": [2] * 7},
+            {"patient": "patient1", "questionnaire": "GAD-7",
+             "timestamp": "2026-12-10T09:00:00", "answers": [1] * 7}])
+        self.assertEqual(screening.latest_summary("patient1", "GAD-7"),
+                         "7 (Mild)")
+        self.assertEqual(screening.history_line("patient1", "GAD-7"),
+                         "GAD-7: 14 (Moderate) on 01 Dec -> 7 (Mild) on "
+                         "10 Dec, down 7")
+
+    def test_history_with_no_change(self):
+        for day in ("01", "10"):
+            storage.save("screenings", storage.load("screenings") + [
+                {"patient": "patient1", "questionnaire": "GAD-7",
+                 "timestamp": f"2026-12-{day}T09:00:00", "answers": [1] * 7}])
+        self.assertTrue(screening.history_line("patient1", "GAD-7")
+                        .endswith(", no change"))
+
     def test_sample_results_are_valid(self):
         for result in storage.sample_data()["screenings"]:
             code = result["questionnaire"]

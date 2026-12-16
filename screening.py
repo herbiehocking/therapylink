@@ -165,6 +165,36 @@ def describe(result):
             f"{total}/{highest_score(code)}  {severity(code, total)}")
 
 
+def latest_summary(username, code):
+    """Return a patient's latest result for a questionnaire as, e.g.,
+    '13 (Moderate)', or 'none'."""
+    results = results_for(username, code)
+    if not results:
+        return "none"
+    total = total_score(results[-1]["answers"])
+    return f"{total} ({severity(code, total)})"
+
+
+def history_line(username, code):
+    """Return a patient's results for one questionnaire on one line, oldest
+    first, with the change since the first; or None if there are none."""
+    results = results_for(username, code)
+    if not results:
+        return None
+    totals = [total_score(result["answers"]) for result in results]
+    steps = [f"{total} ({severity(code, total)}) on "
+             f"{datetime.fromisoformat(result['timestamp']):%d %b}"
+             for total, result in zip(totals, results)]
+    line = f"{code}: " + " -> ".join(steps)
+    change = totals[-1] - totals[0]
+    if len(totals) > 1:
+        if change == 0:
+            line += ", no change"
+        else:
+            line += f", {'up' if change > 0 else 'down'} {abs(change)}"
+    return line
+
+
 def take_questionnaire(user, code):
     """Let a patient complete a questionnaire, save it and show the score,
     with crisis contacts if their answers raise a risk of self-harm."""
