@@ -227,7 +227,7 @@ def allocate_patient(admin_user, users):
               f"{new_mhwp.full_name()}.")
         return
 
-    # Cancels the booking using Yuhan's function
+    # Cancels their bookings with the old MHWP (appointments.py)
     if patient.mhwp is not None:
         cancel_bookings_for(
             patient.username,
