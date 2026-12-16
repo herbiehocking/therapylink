@@ -1,12 +1,12 @@
 Generative AI disclaimer
 TherapyLink, COMP0066 Group 02
 
-Herbie Hocking
+main.py, users.py, storage.py
 
 
 ---
 
-Nathan McGrady
+admin.py
 
 The code (admin.py) has been written by the student author
 
@@ -14,7 +14,7 @@ AI was used only in an assistive role during development, for purposes such as e
 
 ---
 
-Haytham Bhallo
+validation.py, wellbeing.py
 
 The majority of this code was written by the student author. ChatGPT (GPT-6.2, OpenAI, https://chatgpt.com/) was used primarily for guidance, hints, explanations of Python concepts, code review and debugging, as well as suggestions for individual code snippets during development.
 
@@ -38,6 +38,6 @@ This acknowledgement was drafted by Claude from its conversations with the stude
 
 ---
 
-Danny Graham
+records.py
 
 Most of this code in the file was written by the student author. Claude (Claude Sonnet 5.5, Anthropic, https://claude.ai) was used as a support tutor: for guidance, explanations of Python concepts, code review and debugging. It also supplied some code snipets. This acknowledgement was drafted by Claude based on its conversation with the student author during the development of this project.
