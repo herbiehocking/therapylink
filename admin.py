@@ -1,3 +1,5 @@
+"""Admin features: allocate, edit, delete, disable and summarise users."""
+
 from storage import save
 from validation import ask_menu
 from wellbeing import edit_details, remove_wellbeing_for
@@ -20,6 +22,7 @@ def is_admin(user):
 
 
 def change_user_status(admin_user, users):
+    """Let the admin disable or enable a patient or MHWP."""
     if not is_admin(admin_user):
         return
 
@@ -58,6 +61,7 @@ def change_user_status(admin_user, users):
 
 
 def edit_user_details(admin_user, users):
+    """Let the admin edit a patient's or MHWP's name and emails."""
     if not is_admin(admin_user):
         return
 
@@ -90,6 +94,7 @@ def edit_user_details(admin_user, users):
 
 
 def show_admin_summary(admin_user, users):
+    """Print the patients, MHWPs, allocations and this week's bookings."""
     if not is_admin(admin_user):
         return
 
@@ -127,6 +132,7 @@ def show_admin_summary(admin_user, users):
 
 
 def delete_user(admin_user, users):
+    """Let the admin delete a patient or MHWP after confirming."""
     if not is_admin(admin_user):
         return
 
@@ -180,6 +186,7 @@ def delete_user(admin_user, users):
 
 
 def allocate_patient(admin_user, users):
+    """Let the admin allocate a patient to an enabled MHWP."""
     if not is_admin(admin_user):
         return
 

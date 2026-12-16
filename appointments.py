@@ -1,3 +1,5 @@
+"""Appointments: booking, the calendar, emails and the inbox."""
+
 import os
 from datetime import date, datetime, timedelta
 
@@ -34,18 +36,22 @@ MARK_STYLES = {"R": "yellow", "C": "green", "-": "light grey"}
 # --------------------------------------------------------------------------- #
 
 def load_bookings():
+    """Return every booking."""
     return storage.load("bookings")
 
 
 def save_bookings(bookings):
+    """Save every booking."""
     storage.save("bookings", bookings)
 
 
 def load_emails():
+    """Return every simulated email."""
     return storage.load("emails")
 
 
 def save_emails(emails):
+    """Save every simulated email."""
     storage.save("emails", emails)
 
 
@@ -64,6 +70,7 @@ def _next_id(name, items):
 # --------------------------------------------------------------------------- #
 
 def _check_booking_date(d):
+    """Raise ValidationError unless d is a weekday up to 4 weeks ahead."""
     today = date.today()
     tomorrow = today + timedelta(days=1)
     latest = today + timedelta(weeks=MAX_WEEKS_AHEAD)
@@ -103,6 +110,7 @@ def _parse_stored_date(date_str):
 
 # Ask the user for a date
 def ask_date(prompt="Date (DD/MM/YYYY, 0 to go back): "):
+    """Ask until the date can be booked; return it, or None for 0."""
     while True:
         raw = input(prompt).strip()
         if raw == "0":
@@ -159,6 +167,7 @@ def format_timestamp(timestamp):
 
 # Find the booking with the given id
 def _find_booking(bookings, booking_id):
+    """Return the booking with the given id, or None."""
     for b in bookings:
         if b.get("id") == booking_id:
             return b
@@ -175,6 +184,7 @@ def _is_upcoming(booking):
 
 # Request a booking
 def request_booking(patient, mhwp, date_str, time_str):
+    """Save a requested booking and return it, or raise ValidationError."""
     _parse_stored_date(date_str)  # Validate the date format
     if time_str not in SLOT_TIMES:  # Validate the time slot
         raise ValidationError(
@@ -206,6 +216,7 @@ def request_booking(patient, mhwp, date_str, time_str):
 
 # Confirm a booking and send email
 def confirm_booking(booking_id, by):
+    """Confirm a request as its MHWP, email both people, return it."""
     bookings = load_bookings()
     b = _find_booking(bookings, booking_id)
     if b is None:
@@ -230,6 +241,7 @@ def confirm_booking(booking_id, by):
 
 
 def cancel_booking(booking_id, by, reason=""):
+    """Cancel a booking as its patient or MHWP and email both people."""
     bookings = load_bookings()
     b = _find_booking(bookings, booking_id)
     if b is None:
@@ -260,6 +272,7 @@ def cancel_booking(booking_id, by, reason=""):
 # --------------------------------------------------------------------------- #
 
 def send_email(to, subject, body):
+    """Add a simulated email to the inbox and data/outbox/; return it."""
     emails = load_emails()
     email = {
         "id": _next_id("emails", emails),
@@ -281,6 +294,7 @@ def send_email(to, subject, body):
 
 
 def emails_for(username):
+    """Return a user's emails, unread first, then newest first."""
     emails = [e for e in load_emails() if e["to"] == username]
     emails.sort(key=lambda e: e["timestamp"], reverse=True)
     emails.sort(key=lambda e: e["read"])  # unread first
@@ -289,6 +303,7 @@ def emails_for(username):
 
 # Send to both the patient and the MHWP
 def _email_both(booking, subject, body_for):
+    """Email both the patient and the MHWP about a booking."""
 
     for recipient in (booking["patient"], booking["mhwp"]):
         other = (booking["mhwp"] if recipient == booking["patient"]
@@ -308,6 +323,7 @@ def _monday_of(day):
 
 # List all of a user's bookings
 def bookings_for(username, status=None, week_of=None, upcoming_only=False):
+    """Return a user's bookings in date order, optionally filtered."""
     bookings = load_bookings()
     result = []
     for b in bookings:
@@ -329,6 +345,7 @@ def bookings_for(username, status=None, week_of=None, upcoming_only=False):
 
 # Cancel all of a user's upcoming bookings
 def cancel_bookings_for(username, reason=""):
+    """Cancel a user's upcoming bookings and email both people."""
     bookings = load_bookings()
     cancelled = []
     for b in bookings:
@@ -354,6 +371,7 @@ def cancel_bookings_for(username, reason=""):
 
 # Remove all of a user's bookings and emails
 def remove_appointments_for(username):
+    """Delete all of a user's bookings and emails."""
     bookings = load_bookings()
     save_bookings([b for b in bookings
                    if b["patient"] != username and b["mhwp"] != username])

@@ -1,3 +1,5 @@
+"""Input helpers shared by the whole app, and its one input error."""
+
 from display import MOOD_STYLES, heading, style
 
 MOODS = {
@@ -16,6 +18,7 @@ class ValidationError(ValueError):
 
 
 def ask_text(prompt):
+    """Ask until the text is not empty; return it, or None for 0."""
     while True:
         text = input(prompt).strip()
         if text == "0":
@@ -27,6 +30,7 @@ def ask_text(prompt):
 
 
 def ask_name(prompt, allow_empty=False):
+    """Ask until the name is valid; return it, or None for 0."""
     while True:
         name = input(prompt).strip()
         formatted_name = (name.replace("-", "").replace(" ", "")
@@ -48,6 +52,7 @@ def ask_name(prompt, allow_empty=False):
 
 
 def ask_email(prompt, allow_empty=False):
+    """Ask until the email is valid; return it, or None for 0."""
     while True:
         email = input(prompt).strip()
         if email == "0":
@@ -156,6 +161,7 @@ def ask_menu(options, title=None, back_label="Back", rule_width=None):
 
 
 def ask_mood():
+    """Show the six moods in colour; return the score, or None for 0."""
     print(heading("How are you feeling today?"))
     for number, option in MOODS.items():
         print(style(f"{number}. {option}", MOOD_STYLES[number]))
