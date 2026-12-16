@@ -146,6 +146,19 @@ class RecordsTests(unittest.TestCase):
                       "up 6", output)
         self.assertIn("No questionnaires completed.", output)  # Oliver
 
+    def test_dashboard_lists_alerts_not_yet_reviewed(self):
+        storage.save("alerts", [
+            {"id": 1, "patient": "patient1", "reason": "test reason",
+             "urgent": True, "sent_to": "mhwp1",
+             "timestamp": "2026-12-15T18:31:00", "reviewed": False},
+            {"id": 2, "patient": "patient2", "reason": "old reason",
+             "urgent": False, "sent_to": "mhwp1",
+             "timestamp": "2026-12-14T09:00:00", "reviewed": True}])
+        output = self.dashboard_output()
+        self.assertIn("Wellbeing alerts not yet reviewed (1)", output)
+        self.assertIn("URGENT  Tue 15 Dec 2026, 18:31", output)
+        self.assertNotIn("old reason", output)
+
     def test_dashboard_only_shows_the_mhwps_own_patients(self):
         self.assertNotIn("Chloe Wright", self.dashboard_output())
 

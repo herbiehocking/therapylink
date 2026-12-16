@@ -6,7 +6,8 @@ import logging
 from datetime import date, datetime, timedelta
 
 import storage
-from appointments import send_email
+from appointments import format_timestamp, send_email
+from validation import ask_menu
 
 # A mood at or below this score (2 Red, 1 Dark red) counts as very low
 LOW_MOOD = 2
@@ -112,3 +113,30 @@ def remove_alerts_for(username):
     deleted."""
     storage.save("alerts", [alert for alert in storage.load("alerts")
                             if alert["patient"] != username])
+
+
+def describe(alert):
+    """Return one alert as a line of text, e.g. 'URGENT  Tue 15 Dec 2026,
+    18:31  Amelia Hughes: answered PHQ-9 question 9 (...)'."""
+    level = "URGENT" if alert["urgent"] else "Alert "
+    return (f"{level}  {format_timestamp(alert['timestamp'])}  "
+            f"{storage.name_of(alert['patient'])}: {alert['reason']}")
+
+
+def review_menu(mhwp_user, users):
+    """Let an MHWP mark their patients' alerts as reviewed, one at a time,
+    until none are left or they go back."""
+    patients = [user.username for user in users.values()
+                if user.role == "patient" and user.mhwp == mhwp_user.username]
+    while True:
+        pending = alerts_for(patients)
+        if not pending:
+            print("\nThere are no wellbeing alerts to review.")
+            return
+        choice = ask_menu([describe(alert) for alert in pending],
+                          title="Wellbeing alerts: choose one to mark as "
+                                "reviewed")
+        if choice == 0:
+            return
+        mark_reviewed(pending[choice - 1]["id"])
+        print("Alert marked as reviewed.")

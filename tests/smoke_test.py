@@ -124,9 +124,16 @@ def main():
 
     run("a third very low mood in a row alerts the MHWP", [
         "1", "patient2", "", "2", "1", "rough day", "0",
-        "1", "mhwp1", "", "2", "4", "0", "0", "0", "0"],
+        "1", "mhwp1", "", "2", "4", "0", "0",  # the alert email arrives
+        "1",  # the dashboard lists the alert
+        "4", "1",  # review it, then none are left
+        "0", "0"],
         ["Your mood has been very low for a few days.",
-         "your MHWP has been told", "Wellbeing alert: Oliver Bennett"])
+         "your MHWP has been told", "Wellbeing alert: Oliver Bennett",
+         "Wellbeing alerts not yet reviewed (1)",
+         "Oliver Bennett: very low mood for 3 days in a row",
+         "Alert marked as reviewed.",
+         "There are no wellbeing alerts to review."])
 
     run("admin: summary, allocate, disable, edit, delete", [
         "1", "admin", "",

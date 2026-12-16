@@ -120,6 +120,32 @@ class AlertTests(unittest.TestCase):
         self.assertEqual(alerts.alerts_for(["patient1"],
                                            include_reviewed=True), [])
 
+    def test_describe_and_review_menu(self):
+        alert = alerts.raise_alert("patient1", "severe PHQ-9 score (21 out "
+                                   "of 27)")
+        self.assertTrue(alerts.describe(alert).startswith("Alert "))
+        self.assertIn("Amelia Hughes: severe PHQ-9 score (21 out of 27)",
+                      alerts.describe(alert))
+        users = storage.load_users()
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=["1"]), \
+                redirect_stdout(output):
+            alerts.review_menu(users["mhwp1"], users)
+        self.assertIn("Alert marked as reviewed.", output.getvalue())
+        self.assertIn("There are no wellbeing alerts to review.",
+                      output.getvalue())
+        self.assertEqual(alerts.alerts_for(["patient1"]), [])
+
+    def test_mhwp_only_reviews_their_own_patients(self):
+        alerts.raise_alert("patient3", "x")  # Chloe is mhwp2's patient
+        users = storage.load_users()
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=[]), \
+                redirect_stdout(output):
+            alerts.review_menu(users["mhwp1"], users)
+        self.assertIn("There are no wellbeing alerts to review.",
+                      output.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
