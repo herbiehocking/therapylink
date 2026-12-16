@@ -133,14 +133,15 @@ def menu_error(highest):
     return f"Please enter a number from 0 to {highest}."
 
 
-def ask_menu(options, title=None, back_label="Back"):
+def ask_menu(options, title=None, back_label="Back", rule_width=None):
     """Print a numbered menu and return the number chosen, asking again
-    until it is valid; 0 is back_label."""
+    until it is valid; 0 is back_label. rule_width sets the length of the
+    line under the title."""
     if title:
-        print(heading(title))
+        print(heading(title, rule_width))
     for number, option in enumerate(options, start=1):
         print(f"{number}. {option}")
-    print(f"0. {back_label}")
+    print(f"0. {back_label}\n")
     while True:
         choice = input("Choose an option: ")
         try:
@@ -158,7 +159,7 @@ def ask_mood():
     print(heading("How are you feeling today?"))
     for number, option in MOODS.items():
         print(style(f"{number}. {option}", MOOD_STYLES[number]))
-    print("0. Back")
+    print("0. Back\n")
 
     while True:
         mood = input("Choose an option: ")
@@ -167,10 +168,7 @@ def ask_mood():
         except ValueError:
             print(style(menu_error(len(MOODS)), "yellow"))
             continue
-        if mood == 0:
-            return None
-        elif mood not in MOODS:
+        if mood not in MOODS and mood != 0:
             print(style(menu_error(len(MOODS)), "yellow"))
             continue
-        else:
-            return mood
+        return mood if mood != 0 else None

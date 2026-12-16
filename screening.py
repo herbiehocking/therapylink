@@ -12,7 +12,7 @@ from datetime import date, datetime
 import storage
 from alerts import raise_alert, who_was_told
 from appointments import format_timestamp
-from display import box
+from display import box, heading
 from validation import ValidationError, ask_menu
 
 # How often each problem has bothered the patient; the score is the index
@@ -209,7 +209,7 @@ def take_questionnaire(user, code):
             return
     answers = ask_questionnaire(code)
     if answers is None:
-        print("Questionnaire cancelled: nothing was saved.")
+        print("\nQuestionnaire cancelled: nothing was saved.")
         return
     save_result(user.username, code, answers)
     total = total_score(answers)
@@ -233,9 +233,10 @@ def view_results(user):
     """Print a patient's questionnaire results, oldest first."""
     results = results_for(user.username)
     if not results:
-        print("\nYou have not completed any questionnaires yet.")
+        print(heading("Your questionnaire results"))
+        print("You have not completed any questionnaires yet.")
         return
-    print("\nYour questionnaire results, oldest first:")
+    print(heading("Your questionnaire results, oldest first"))
     for result in results:
         print("  " + describe(result))
 

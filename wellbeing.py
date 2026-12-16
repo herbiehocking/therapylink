@@ -4,7 +4,7 @@ from datetime import date, datetime
 from validation import ask_name, ask_email, ask_text, ask_menu, ask_mood
 from alerts import LOW_MOOD_DAYS, low_mood_streak, raise_alert, who_was_told
 from appointments import format_timestamp
-from display import style
+from display import heading, style
 
 # The built-in catalogue of exercises (a tuple, so it cannot be changed by
 # accident)
@@ -57,7 +57,7 @@ FIELD_LABELS = {
 
 
 def edit_details(user, fields):
-    print("Press Enter to keep the current value for this field.")
+    print("\nPress Enter to keep the current value for this field.")
     print("Press 0 to cancel.")
     changes = {}
     for field in fields:
@@ -103,7 +103,7 @@ def record_mood(user):
     if score is None:
         return
     else:
-        comment = input("Write an optional comment to describe your mood, "
+        comment = input("\nWrite an optional comment to describe your mood, "
                         "or press Enter if you wish not to, or press 0 to "
                         "cancel.\nComment: ").strip()
         if comment == "0":
@@ -141,7 +141,7 @@ def record_mood(user):
 
 def write_journal(user):
     journals = load("journals")
-    journal_entry = ask_text("Please enter your journal entry: ")
+    journal_entry = ask_text("\nPlease enter your journal entry: ")
     if journal_entry is None:
         return
 
@@ -158,20 +158,15 @@ def write_journal(user):
 
 
 def view_journals(user):
-    journals = load("journals")
-    found = False
-    for journal in journals[::-1]:
-        if journal["patient"] == user.username:
-            found = True
-            print(format_timestamp(journal["timestamp"]))
-            print(journal["text"])
-            print()
-    if not found:
-        print("You have no journal entries.")
+    entries = [f"{format_timestamp(journal['timestamp'])}\n{journal['text']}"
+               for journal in load("journals")[::-1]
+               if journal["patient"] == user.username]
+    print(heading("My journal"))
+    print("\n\n".join(entries) if entries else "You have no journal entries.")
 
 
 def search_meditation():
-    keyword = ask_text("Please enter a keyword to search for meditation "
+    keyword = ask_text("\nPlease enter a keyword to search for meditation "
                        "exercises: ")
     if keyword is None:
         return
@@ -191,5 +186,5 @@ def search_meditation():
     if choice == 0:
         return
     url = results[choice - 1]["url"]
-    print(url)
+    print("\n" + url)
     webbrowser.open(url)

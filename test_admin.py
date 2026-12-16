@@ -62,12 +62,12 @@ class AdminTests(unittest.TestCase):
         # every patient and MHWP deleted
         self.users = {"admin": self.users["admin"]}
         self.assertEqual(self.run_with_input(admin.change_user_status, []),
-                         "There are no patients or MHWPs to disable or "
+                         "\nThere are no patients or MHWPs to disable or "
                          "enable.\n")
         self.assertEqual(self.run_with_input(admin.edit_user_details, []),
-                         "There are no patients or MHWPs to edit.\n")
+                         "\nThere are no patients or MHWPs to edit.\n")
         self.assertEqual(self.run_with_input(admin.delete_user, []),
-                         "There are no patients or MHWPs to delete.\n")
+                         "\nThere are no patients or MHWPs to delete.\n")
 
     def test_allocating_to_the_same_mhwp_says_already(self):
         # patient1 is already with mhwp1
