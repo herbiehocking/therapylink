@@ -10,7 +10,7 @@ A command-line mental health management system for COMP0066. Patients, mental he
 - **Anyone** can register as a patient or MHWP; new patients wait for the admin to allocate them an MHWP.
 - **The admin** allocates patients to MHWPs; edits, deletes, disables and re-enables patients and MHWPs; and sees a summary that includes each MHWP's confirmed bookings this week.
 
-Every change is saved straight away. Bad input gets a short message and the question again, never a traceback. Emails are simulated: they arrive in the app's inbox and are also written to `data/outbox/`.
+Every change is saved straight away. Bad input gets a short message and the question again, never a traceback. Emails are simulated: they arrive in the app's inbox and are also written to `data/outbox/`. Colours and line-drawing characters are used when the terminal supports them; otherwise output is plain text.
 
 The PHQ-9 and GAD-7 were developed by Drs Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc.; no permission is required to reproduce them. They screen for symptoms and do not give a diagnosis.
 

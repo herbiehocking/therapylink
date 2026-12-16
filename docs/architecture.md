@@ -36,13 +36,14 @@ every change is saved straight away
 | `storage.py` | Herbie | Loading and saving every JSON file, recovering unreadable files, sample data |
 | `users.py` | Herbie | `User` base class with `Admin`, `Patient` and `MHWP` subclasses |
 | `admin.py` | Nathan | Admin features, each checking the caller is the admin |
+| `display.py` | Herbie | Colours, heading rules and boxes, with plain-text fallbacks |
 | `validation.py` | Haytham | Shared input helpers (menus, names, emails, text, moods), `ValidationError`, `MOODS` |
 | `wellbeing.py` | Haytham | Patient details, mood, journal, meditation search and its catalogue |
 | `appointments.py` | Yuhan | Bookings, date and time checks, `SLOT_TIMES`, the calendar, emails and the inbox |
 | `records.py` | Danny | `CONDITIONS`, patient records, the MHWP dashboard and mood chart |
 | `alerts.py` | Herbie | Wellbeing alerts: spotting a very low mood streak, raising alerts by email, and reviewing them |
 | `screening.py` | Herbie | The PHQ-9 and GAD-7 questionnaires (`QUESTIONNAIRES`), scoring, severity bands, crisis contacts, and patients' results |
-| `test_admin.py`, `test_alerts.py`, `test_appointments.py`, `test_records.py`, `test_screening.py`, `test_validation.py` | Herbie, Yuhan | Unit tests (`python3 -m unittest discover`) |
+| `test_admin.py`, `test_alerts.py`, `test_appointments.py`, `test_display.py`, `test_records.py`, `test_screening.py`, `test_validation.py` | Herbie, Yuhan | Unit tests (`python3 -m unittest discover`) |
 | `tests/smoke_test.py` | Herbie | A walkthrough that runs `main.py` as a user would, for every role |
 
 ### Data
@@ -146,6 +147,7 @@ Nathan's code reuses everyone else's: reallocation calls `cancel_bookings_for`; 
 
 ### Command-line conventions
 
+- **Display**: colours and line characters only on terminals that can show them; plain text otherwise, or when `NO_COLOR` is set.
 - **Menus** are numbered from 1; `0` goes back, or logs out from the top menu.
 - **`0` at any prompt** cancels and goes back; nothing is saved.
 - **Invalid input** prints one line saying what is expected, then asks the same question again.
