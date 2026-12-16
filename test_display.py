@@ -13,19 +13,18 @@ import records
 
 
 class FakeTerminal(io.StringIO):
-    """An output stream that says it is a terminal with a given
-    encoding."""
+    """An output stream that says it is a UTF-8 terminal."""
 
-    def __init__(self, encoding):
-        super().__init__()
-        self._encoding = encoding
-
-    @property
-    def encoding(self):
-        return self._encoding
+    encoding = "utf-8"
 
     def isatty(self):
         return True
+
+
+class AsciiTerminal(FakeTerminal):
+    """A terminal that can only print plain ASCII characters."""
+
+    encoding = "ascii"
 
 
 class DisplayTests(unittest.TestCase):
@@ -42,18 +41,18 @@ class DisplayTests(unittest.TestCase):
         self.assertEqual(display.rule(5), "")
 
     def test_lines_need_a_terminal_that_can_print_them(self):
-        with patch("sys.stdout", FakeTerminal("utf-8")):
+        with patch("sys.stdout", FakeTerminal()):
             self.assertTrue(display.lines_on())
-        with patch("sys.stdout", FakeTerminal("ascii")):
+        with patch("sys.stdout", AsciiTerminal()):
             self.assertFalse(display.lines_on())
 
     def test_no_color_turns_colours_off(self):
-        with patch("sys.stdout", FakeTerminal("utf-8")), \
+        with patch("sys.stdout", FakeTerminal()), \
                 patch.dict("os.environ", {"NO_COLOR": "1"}):
             self.assertEqual(display.style("hi", "red"), "hi")
 
     def test_styled_heading_and_box_in_a_terminal(self):
-        with patch("sys.stdout", FakeTerminal("utf-8")), \
+        with patch("sys.stdout", FakeTerminal()), \
                 patch.dict("os.environ", clear=True):
             self.assertEqual(display.style("hi", "bold", "red"),
                              "\x1b[1;31mhi\x1b[0m")
@@ -77,7 +76,7 @@ class DisplayTests(unittest.TestCase):
         entries = [{"date": (today - timedelta(days=n)).isoformat(),
                     "score": score} for n, score in ((1, 6), (2, 1))]
         plain = records.mood_chart(entries, today)
-        with patch("sys.stdout", FakeTerminal("utf-8")), \
+        with patch("sys.stdout", FakeTerminal()), \
                 patch.dict("os.environ", clear=True):
             coloured = records.mood_chart(entries, today)
         self.assertIn("\x1b[32m######", coloured)

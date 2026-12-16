@@ -146,8 +146,6 @@ def write_journal(user):
         return
 
     timestamp = datetime.now().isoformat(timespec="seconds")
-    if journal_entry is None:
-        return
     new_journal = {
         "patient": user.username,
         "timestamp": timestamp,
