@@ -1,3 +1,5 @@
+"""Patient records for MHWPs, and the dashboard with mood charts."""
+
 from datetime import date, datetime, timedelta
 from validation import ask_menu, ask_text, MOODS
 from storage import load, save, name_of
@@ -24,6 +26,7 @@ def ask_condition():
 
 
 def add_condition_to_record(record, condition):
+    """Add a condition unless it is there; return True if added."""
     if condition in record['conditions']:
         print(f'\n{condition} is already in record')
         return False
@@ -33,6 +36,7 @@ def add_condition_to_record(record, condition):
 
 
 def add_note_to_record(record, mhwp_username, text):
+    """Add a timestamped note from the MHWP to a record."""
     note = {'mhwp': mhwp_username,
             'timestamp': datetime.now().isoformat(timespec='seconds'),
             'text': text}
@@ -41,6 +45,7 @@ def add_note_to_record(record, mhwp_username, text):
 
 
 def view_record(record):
+    """Print a record's conditions and notes."""
     print('Conditions:', ', '.join(record['conditions']) or 'none')
     if len(record['notes']) == 0:
         print('\nNotes are empty')
@@ -52,16 +57,19 @@ def view_record(record):
 
 
 def remove_record_for(username):
+    """Delete a patient's record, when their account is deleted."""
     records = load('records')
     if records.pop(username, None) is not None:
         save('records', records)
 
 
 def get_record(records, username):
+    """Return a patient's record, creating an empty one if needed."""
     return records.setdefault(username, {'conditions': [], 'notes': []})
 
 
 def records_menu(mhwp_username, patients, records):
+    """Let the MHWP choose a patient and add to or view their record."""
     if not patients:
         print('\nYou have no patients yet.')
         return
@@ -94,6 +102,7 @@ def records_menu(mhwp_username, patients, records):
 
 
 def patients_records_menu(mhwp_user, users):
+    """Open the records menu for this MHWP's patients."""
     patients = [u.username for u in users.values() if u.role == 'patient' and
                 u.mhwp == mhwp_user.username]
     records = load('records')
@@ -101,10 +110,12 @@ def patients_records_menu(mhwp_user, users):
 
 
 def mood_bar(score):
+    """Return a bar of # characters as long as the mood score."""
     return '#'*score
 
 
 def scores_by_date(entries):
+    """Return the mood scores keyed by date."""
     result = {}
     for entry in entries:
         result[entry['date']] = entry['score']

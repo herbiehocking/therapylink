@@ -298,7 +298,7 @@ class AppointmentTests(unittest.TestCase):
 
     def test_emails_for_unread_first(self):
         a = appointments.send_email("patient1", "read", "a")
-        b = appointments.send_email("patient1", "unread", "b")
+        appointments.send_email("patient1", "unread", "b")
         appointments.mark_read(a["id"])
         emails = appointments.emails_for("patient1")
         self.assertEqual([e["read"] for e in emails], [False, True])

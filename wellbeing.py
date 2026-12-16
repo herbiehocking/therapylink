@@ -1,3 +1,5 @@
+"""Patient wellbeing: details, mood, journal and meditation search."""
+
 import webbrowser
 from storage import load, save
 from datetime import date, datetime
@@ -57,6 +59,7 @@ FIELD_LABELS = {
 
 
 def edit_details(user, fields):
+    """Ask for each field's new value (Enter keeps it), then save."""
     print("\nPress Enter to keep the current value for this field.")
     print("Press 0 to cancel.\n")
     changes = {}
@@ -82,6 +85,7 @@ def edit_details(user, fields):
 
 
 def remove_wellbeing_for(username):
+    """Delete a patient's moods and journal, when they are deleted."""
     moods = load("moods")
     journals = load("journals")
     kept_moods = []
@@ -97,6 +101,7 @@ def remove_wellbeing_for(username):
 
 
 def record_mood(user):
+    """Record today's mood with an optional comment."""
     moods = load("moods")
     today = date.today().isoformat()
     score = ask_mood()
@@ -140,14 +145,13 @@ def record_mood(user):
 
 
 def write_journal(user):
+    """Save a timestamped journal entry."""
     journals = load("journals")
     journal_entry = ask_text("\nPlease enter your journal entry: ")
     if journal_entry is None:
         return
 
     timestamp = datetime.now().isoformat(timespec="seconds")
-    if journal_entry is None:
-        return
     new_journal = {
         "patient": user.username,
         "timestamp": timestamp,
@@ -158,6 +162,7 @@ def write_journal(user):
 
 
 def view_journals(user):
+    """Print the patient's journal entries, newest first."""
     entries = [f"{format_timestamp(journal['timestamp'])}\n{journal['text']}"
                for journal in load("journals")[::-1]
                if journal["patient"] == user.username]
@@ -166,6 +171,7 @@ def view_journals(user):
 
 
 def search_meditation():
+    """Search the meditations by keyword and open the chosen one."""
     keyword = ask_text("\nPlease enter a keyword to search for meditation "
                        "exercises: ")
     if keyword is None:
