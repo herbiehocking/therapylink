@@ -51,6 +51,19 @@ class AdminTests(unittest.TestCase):
         output = self.run_with_input(admin.allocate_patient, [])  # stops before asking anything
         self.assertIn("There are no enabled MHWPs to allocate patients to.", output)
 
+    def test_empty_lists_say_so(self):
+        self.users = {"admin": self.users["admin"]}  # every patient and MHWP deleted
+        self.assertEqual(self.run_with_input(admin.change_user_status, []),
+                         "There are no patients or MHWPs to disable or enable.\n")
+        self.assertEqual(self.run_with_input(admin.edit_user_details, []),
+                         "There are no patients or MHWPs to edit.\n")
+        self.assertEqual(self.run_with_input(admin.delete_user, []),
+                         "There are no patients or MHWPs to delete.\n")
+
+    def test_allocating_to_the_same_mhwp_says_already(self):
+        output = self.run_with_input(admin.allocate_patient, ["1", "1"])  # patient1 is already with mhwp1
+        self.assertIn("Amelia Hughes is already allocated to James Okafor.", output)
+
     def test_only_admin_passes_the_check(self):
         with redirect_stdout(io.StringIO()):
             self.assertTrue(admin.is_admin(self.users["admin"]))

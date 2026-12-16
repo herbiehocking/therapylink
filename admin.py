@@ -24,9 +24,9 @@ def change_user_status(admin_user, users):
         if user.role in {"patient", "mhwp"}
     ]
     
-    #Works as a catch for misinputs
+    #Nothing to show if every patient and MHWP has been deleted
     if not eligible:
-        print("There are no patients or MHWPs of that name.")
+        print("There are no patients or MHWPs to disable or enable.")
         return
     
     #Swaps the status of the user from enabled to disabled and vice versa
@@ -63,7 +63,7 @@ def edit_user_details(admin_user, users):
     ]
 
     if not eligible:
-        print("There are no patients or MHWPs of that name to edit.")
+        print("There are no patients or MHWPs to edit.")
         return
 
     #choose who to edit
@@ -122,14 +122,14 @@ def delete_user(admin_user, users):
     if not is_admin(admin_user):
         return
 
-    #Excludes Admin & catches misinputs
+    #Excludes Admin; nothing to show if every patient and MHWP has been deleted
     eligible = [
         user for user in users.values()
         if user.role in {"patient", "mhwp"}
     ]
 
     if not eligible:
-        print("There are no patients or MHWPs of that name to delete.")
+        print("There are no patients or MHWPs to delete.")
         return
 
     choice = ask_menu([
@@ -202,7 +202,7 @@ def allocate_patient(admin_user, users):
     new_mhwp = mhwps[mhwp_choice - 1]
 
     if patient.mhwp == new_mhwp.username:
-        print(f"{patient.full_name()} is allocated to {new_mhwp.full_name()}.")
+        print(f"{patient.full_name()} is already allocated to {new_mhwp.full_name()}.")
         return
 
 
