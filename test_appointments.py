@@ -18,7 +18,8 @@ def _next_weekday(d):
 
 class AppointmentTests(unittest.TestCase):
     def setUp(self):
-        """Point the shared storage at an empty temporary folder, so the real data is never touched."""
+        """Point the shared storage at an empty temporary folder, so the real
+        data is never touched."""
         self.tmp = tempfile.mkdtemp()
         self.real_data_dir = storage.DATA_DIR
         storage.DATA_DIR = self.tmp
@@ -36,12 +37,15 @@ class AppointmentTests(unittest.TestCase):
 
     def valid_input(self):
         """The same day as DD/MM/YYYY, for parse_booking_date."""
-        return _next_weekday(date.today() + timedelta(days=1)).strftime("%d/%m/%Y")
+        return _next_weekday(date.today()
+                             + timedelta(days=1)).strftime("%d/%m/%Y")
 
     def add_past_booking(self, status, days_ago=1, time="10:00"):
-        """Save a booking that has already started directly, as an old appointment would be stored."""
+        """Save a booking that has already started directly, as an old
+        appointment would be stored."""
         booking = {"id": 99, "patient": "patient1", "mhwp": "mhwp1",
-                   "date": (date.today() - timedelta(days=days_ago)).isoformat(),
+                   "date": (date.today()
+                            - timedelta(days=days_ago)).isoformat(),
                    "time": time, "status": status, "cancelled_by": None}
         appointments.save_bookings([booking])
         return booking
@@ -73,10 +77,12 @@ class AppointmentTests(unittest.TestCase):
 
     def test_fake_date_rejected(self):
         with self.assertRaises(appointments.ValidationError):
-            appointments.parse_booking_date("29/02/2027")  # 2027 is not a leap year
+            # 2027 is not a leap year
+            appointments.parse_booking_date("29/02/2027")
 
     def test_format_timestamp(self):
-        self.assertEqual(appointments.format_timestamp("2026-12-15T18:31:10"), "Tue 15 Dec 2026, 18:31")
+        self.assertEqual(appointments.format_timestamp("2026-12-15T18:31:10"),
+                         "Tue 15 Dec 2026, 18:31")
 
     def test_time_without_leading_zero_accepted(self):
         self.assertEqual(appointments.parse_booking_time("9:00"), "09:00")
@@ -89,23 +95,27 @@ class AppointmentTests(unittest.TestCase):
 
     def test_bad_time_rejected(self):
         with self.assertRaises(appointments.ValidationError):
-            appointments.request_booking("patient1", "mhwp1", self.valid_date(), "17:00")
+            appointments.request_booking("patient1", "mhwp1",
+                                         self.valid_date(), "17:00")
 
     # -- booking lifecycle --------------------------------------------------
 
     def test_request_does_not_send_email(self):
-        appointments.request_booking("patient1", "mhwp1", self.valid_date(), "10:00")
+        appointments.request_booking("patient1", "mhwp1", self.valid_date(),
+                                     "10:00")
         self.assertEqual(appointments.load_emails(), [])
 
     def test_confirm_sends_two_emails(self):
-        b = appointments.request_booking("patient1", "mhwp1", self.valid_date(), "10:00")
+        b = appointments.request_booking("patient1", "mhwp1",
+                                         self.valid_date(), "10:00")
         appointments.confirm_booking(b["id"], "mhwp1")
 
         emails = appointments.load_emails()
         self.assertEqual(len(emails), 2)
         self.assertEqual({e["to"] for e in emails}, {"patient1", "mhwp1"})
         self.assertEqual(
-            appointments.bookings_for("mhwp1")[0]["status"], appointments.CONFIRMED
+            appointments.bookings_for("mhwp1")[0]["status"],
+            appointments.CONFIRMED
         )
 
     def test_double_booking_rejected(self):
@@ -127,18 +137,21 @@ class AppointmentTests(unittest.TestCase):
         self.assertEqual(len(appointments.load_emails()), 4)
 
     def test_only_mhwp_can_confirm(self):
-        b = appointments.request_booking("patient1", "mhwp1", self.valid_date(), "10:00")
+        b = appointments.request_booking("patient1", "mhwp1",
+                                         self.valid_date(), "10:00")
         with self.assertRaises(appointments.ValidationError):
             appointments.confirm_booking(b["id"], "mhwp2")
 
     def test_confirm_only_requested(self):
-        b = appointments.request_booking("patient1", "mhwp1", self.valid_date(), "10:00")
+        b = appointments.request_booking("patient1", "mhwp1",
+                                         self.valid_date(), "10:00")
         appointments.confirm_booking(b["id"], "mhwp1")
         with self.assertRaises(appointments.ValidationError):
             appointments.confirm_booking(b["id"], "mhwp1")
 
     def test_third_party_cannot_cancel(self):
-        b = appointments.request_booking("patient1", "mhwp1", self.valid_date(), "10:00")
+        b = appointments.request_booking("patient1", "mhwp1",
+                                         self.valid_date(), "10:00")
         with self.assertRaises(appointments.ValidationError):
             appointments.cancel_booking(b["id"], "mhwp2")
 
@@ -155,16 +168,19 @@ class AppointmentTests(unittest.TestCase):
     def test_upcoming_only_hides_past(self):
         self.add_past_booking(appointments.CONFIRMED)
         self.assertEqual(len(appointments.bookings_for("patient1")), 1)
-        self.assertEqual(appointments.bookings_for("patient1", upcoming_only=True), [])
+        self.assertEqual(
+            appointments.bookings_for("patient1", upcoming_only=True), [])
 
     def test_earlier_today_is_not_upcoming(self):
-        b = self.add_past_booking(appointments.CONFIRMED, days_ago=0, time="00:00")
+        b = self.add_past_booking(appointments.CONFIRMED, days_ago=0,
+                                  time="00:00")
         with self.assertRaises(appointments.ValidationError):
             appointments.cancel_booking(b["id"], "patient1")
         self.assertEqual(appointments.cancel_bookings_for("patient1"), [])
 
     def test_cannot_cancel_twice(self):
-        b = appointments.request_booking("patient1", "mhwp1", self.valid_date(), "10:00")
+        b = appointments.request_booking("patient1", "mhwp1",
+                                         self.valid_date(), "10:00")
         appointments.cancel_booking(b["id"], "patient1")
         with self.assertRaises(appointments.ValidationError):
             appointments.cancel_booking(b["id"], "patient1")
@@ -172,8 +188,10 @@ class AppointmentTests(unittest.TestCase):
     # -- calendar -----------------------------------------------------------
 
     def calendar_row(self, day):
-        """The list of slot marks on the calendar row for ``day`` (a date), or None if it has no row."""
-        label = f"{appointments.DAYS[day.weekday()]} {day.day:02d} {appointments.MONTHS[day.month - 1]}"
+        """The list of slot marks on the calendar row for ``day`` (a date), or
+        None if it has no row."""
+        label = (f"{appointments.DAYS[day.weekday()]} {day.day:02d} "
+                 f"{appointments.MONTHS[day.month - 1]}")
         for line in appointments.calendar_text("mhwp1").splitlines():
             if line.startswith(label):
                 return line[len(label):].split()
@@ -196,7 +214,8 @@ class AppointmentTests(unittest.TestCase):
     def test_calendar_today_unavailable_and_no_weekends(self):
         text = appointments.calendar_text("mhwp1")
         if date.today().weekday() < 5:
-            self.assertEqual(self.calendar_row(date.today()), ["-"] * len(appointments.SLOT_TIMES))
+            self.assertEqual(self.calendar_row(date.today()),
+                             ["-"] * len(appointments.SLOT_TIMES))
         self.assertNotIn("Sat ", text)
         self.assertNotIn("Sun ", text)
 
@@ -217,7 +236,8 @@ class AppointmentTests(unittest.TestCase):
         appointments.request_booking("patient2", "mhwp2", d, "11:00")
 
         self.assertEqual(len(appointments.bookings_for("mhwp1")), 1)
-        self.assertEqual(appointments.bookings_for("mhwp1", status=appointments.CONFIRMED), [])
+        self.assertEqual(appointments.bookings_for(
+            "mhwp1", status=appointments.CONFIRMED), [])
 
     def test_cancel_bookings_for(self):
         d = self.valid_date()
@@ -228,7 +248,8 @@ class AppointmentTests(unittest.TestCase):
         self.assertEqual(len(changed), 2)
         for b in appointments.bookings_for("patient1"):
             self.assertEqual(b["status"], appointments.CANCELLED)
-        self.assertEqual(len(appointments.load_emails()), 4)  # 2 bookings x 2 people
+        # 2 bookings x 2 people
+        self.assertEqual(len(appointments.load_emails()), 4)
 
     def test_remove_appointments_for(self):
         d = self.valid_date()

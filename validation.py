@@ -7,8 +7,10 @@ MOODS = {
     1: "Dark red (Very bad)"
 }
 
+
 class ValidationError(ValueError):
-    """Raised when input is not valid; TherapyLink's one shared error for bad input."""
+    """Raised when input is not valid; TherapyLink's one shared error for
+    bad input."""
 
 
 def ask_text(prompt):
@@ -17,48 +19,54 @@ def ask_text(prompt):
         if text == "0":
             return None
         elif text == "":
-            print ("The text field cannot be empty. Please try again.")
+            print("The text field cannot be empty. Please try again.")
         else:
             return text
+
 
 def ask_name(prompt, allow_empty=False):
     while True:
         name = input(prompt).strip()
-        formatted_name = name.replace("-", "").replace(" ", "").replace("'", "")
+        formatted_name = (name.replace("-", "").replace(" ", "")
+                          .replace("'", ""))
         if name == "0":
             return None
-        elif name == "" and allow_empty == True:
+        elif name == "" and allow_empty:
             return ""
-        elif name == "" and allow_empty == False:
-            print ("The text field cannot be empty. Please try again.")
+        elif name == "" and not allow_empty:
+            print("The text field cannot be empty. Please try again.")
         elif len(name) < 2 or len(name) > 30:
-            print ("Your name must be between 2 and 30 characters. Please try again.")
+            print("Your name must be between 2 and 30 characters. "
+                  "Please try again.")
         elif formatted_name.isalpha():
             return name
         else:
-            print ("Your name can only include letters, spaces, hyphens, and apostrophes. Please try again.")
+            print("Your name can only include letters, spaces, hyphens, "
+                  "and apostrophes. Please try again.")
+
 
 def ask_email(prompt, allow_empty=False):
     while True:
         email = input(prompt).strip()
         if email == "0":
             return None
-        elif email == "" and allow_empty == True:
+        elif email == "" and allow_empty:
             return ""
-        elif email == "" and allow_empty == False:
-            print ("The text field cannot be empty. Please try again.")
+        elif email == "" and not allow_empty:
+            print("The text field cannot be empty. Please try again.")
         elif email.count("@") != 1:
-            print ("Your email must have exactly one '@'.")
+            print("Your email must have exactly one '@'.")
         elif " " in email or "\t" in email:
-            print ("Your email cannot contain spaces. Please try again.")
+            print("Your email cannot contain spaces. Please try again.")
         else:
             email_name, email_domain = email.split("@")
             if email_name == "" or email_domain == "":
-                print ("Invalid email. Please try again.")
+                print("Invalid email. Please try again.")
             elif "." not in email_domain or "" in email_domain.split("."):
                 print("Invalid domain. Please try again.")
             else:
                 return email
+
 
 def menu_error(highest):
     """The one message every menu shows for a choice that is not on it."""
@@ -68,7 +76,8 @@ def menu_error(highest):
 
 
 def ask_menu(options, title=None, back_label="Back"):
-    """Print a numbered menu and return the number chosen, asking again until it is valid; 0 is back_label."""
+    """Print a numbered menu and return the number chosen, asking again
+    until it is valid; 0 is back_label."""
     if title:
         print(f"\n=== {title} ===")
     for number, option in enumerate(options, start=1):

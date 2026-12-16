@@ -5,14 +5,18 @@ from appointments import bookings_for, format_date, format_timestamp
 
 
 CONDITIONS = ['Anxiety', 'Depression', 'Bipolar disorder', 'OCD', 'PTSD',
-              'Panic disorder', 'Eating disorder', 'Insomnia', 'ADHD', 'Schizophrenia']
+              'Panic disorder', 'Eating disorder', 'Insomnia', 'ADHD',
+              'Schizophrenia']
+
 
 def ask_condition():
-    """Ask the MHWP to pick a condition from the predefined list; return it, or None to go back."""
+    """Ask the MHWP to pick a condition from the predefined list; return it,
+    or None to go back."""
     choice = ask_menu(CONDITIONS, title='Choose a condition')
     if choice == 0:
         return None
     return CONDITIONS[choice - 1]
+
 
 def add_condition_to_record(record, condition):
     if condition in record['conditions']:
@@ -22,10 +26,14 @@ def add_condition_to_record(record, condition):
     print(f'{condition} added to record')
     return True
 
+
 def add_note_to_record(record, mhwp_username, text):
-    note = {'mhwp': mhwp_username, 'timestamp': datetime.now().isoformat(timespec='seconds'), 'text': text}
+    note = {'mhwp': mhwp_username,
+            'timestamp': datetime.now().isoformat(timespec='seconds'),
+            'text': text}
     record['notes'].append(note)
     print('Note added to record')
+
 
 def view_record(record):
     print('Conditions:', ', '.join(record['conditions']) or 'none')
@@ -33,34 +41,42 @@ def view_record(record):
         print('Notes are empty')
     else:
         for note in record['notes']:
-            print(f"{format_timestamp(note['timestamp'])}  {name_of(note['mhwp'])}: {note['text']}")
+            print(f"{format_timestamp(note['timestamp'])}  "
+                  f"{name_of(note['mhwp'])}: {note['text']}")
+
 
 def remove_record_for(username):
     records = load('records')
-    if records.pop(username,None) is not None:
+    if records.pop(username, None) is not None:
         save('records', records)
+
 
 def get_record(records, username):
     return records.setdefault(username, {'conditions': [], 'notes': []})
+
 
 def records_menu(mhwp_username, patients, records):
     if not patients:
         print('You have no patients yet.')
         return
     while True:
-        choice = ask_menu([name_of(p) for p in patients], title='Your patients: choose one')
+        choice = ask_menu([name_of(p) for p in patients],
+                          title='Your patients: choose one')
         if choice == 0:
             return
         patient = patients[choice - 1]
         record = get_record(records, patient)
         while True:
-            action = ask_menu(['Add condition', 'Add note', 'View record'], title=f'Record: {name_of(patient)}')
+            action = ask_menu(['Add condition', 'Add note', 'View record'],
+                              title=f'Record: {name_of(patient)}')
             if action == 0:
                 break
             elif action == 1:
                 condition = ask_condition()
-                if condition is not None and add_condition_to_record(record, condition):
-                    save('records', records)  # save straight away, so nothing is lost on closing
+                if (condition is not None
+                        and add_condition_to_record(record, condition)):
+                    # save straight away, so nothing is lost on closing
+                    save('records', records)
             elif action == 2:
                 text = ask_text('Note (0 to go back): ')
                 if text is not None:
@@ -69,14 +85,17 @@ def records_menu(mhwp_username, patients, records):
             elif action == 3:
                 view_record(record)
 
+
 def patients_records_menu(mhwp_user, users):
     patients = [u.username for u in users.values() if u.role == 'patient' and
                 u.mhwp == mhwp_user.username]
     records = load('records')
     records_menu(mhwp_user.username, patients, records)
 
+
 def mood_bar(score):
     return '#'*score
+
 
 def scores_by_date(entries):
     result = {}
@@ -84,8 +103,10 @@ def scores_by_date(entries):
         result[entry['date']] = entry['score']
     return result
 
+
 def mood_chart(entries, today):
-    """Return a patient's last 14 days of moods as a text bar chart, with the average and lowest score underneath."""
+    """Return a patient's last 14 days of moods as a text bar chart, with the
+    average and lowest score underneath."""
     scores = scores_by_date(entries)
     lines = []
     recorded = []  # (score, day) for each day with an entry
@@ -97,7 +118,8 @@ def mood_chart(entries, today):
             lines.append(f'  {label}  {"":6}  -  no entry')
         else:
             recorded.append((score, day))
-            lines.append(f'  {label}  {mood_bar(score):6}  {score}  {MOODS[score]}')
+            lines.append(f'  {label}  {mood_bar(score):6}  {score}  '
+                         f'{MOODS[score]}')
     if recorded:
         average = sum(score for score, day in recorded) / len(recorded)
         lowest, lowest_day = min(recorded, key=lambda pair: pair[0])
@@ -107,19 +129,26 @@ def mood_chart(entries, today):
         lines.append('  No moods recorded in the last 14 days.')
     return '\n'.join(lines)
 
+
 def latest_mood(patient_moods):
-    """Return the most recent entry from one patient's moods, or None if they have none."""
+    """Return the most recent entry from one patient's moods, or None if they
+    have none."""
     if not patient_moods:
         return None
     return max(patient_moods, key=lambda mood: mood['date'])
 
+
 def upcoming_appointments(username):
-    """Return a patient's requested or confirmed appointments that have not started yet, soonest first."""
-    return [b for b in bookings_for(username, upcoming_only=True)  # the shared check
+    """Return a patient's requested or confirmed appointments that have not
+    started yet, soonest first."""
+    # upcoming_only uses the shared check
+    return [b for b in bookings_for(username, upcoming_only=True)
             if b['status'] in ('requested', 'confirmed')]
 
+
 def dashboard(mhwp_user, users):
-    """Show an MHWP a summary table of all their patients, then each patient's details and 14-day mood chart."""
+    """Show an MHWP a summary table of all their patients, then each
+    patient's details and 14-day mood chart."""
     patients = [i.username for i in users.values() if i.role == 'patient' and
                 i.mhwp == mhwp_user.username]
     records = load('records')
@@ -135,23 +164,32 @@ def dashboard(mhwp_user, users):
         rows.append((
             users[i].full_name(),
             ', '.join(get_record(records, i)['conditions']) or 'none',
-            f"{MOODS[latest['score']]}, {date.fromisoformat(latest['date']):%d %b}" if latest else 'none',
-            f"{format_date(upcoming[0]['date'])} {upcoming[0]['time']}" if upcoming else 'none',
+            (f"{MOODS[latest['score']]}, "
+             f"{date.fromisoformat(latest['date']):%d %b}"
+             if latest else 'none'),
+            (f"{format_date(upcoming[0]['date'])} {upcoming[0]['time']}"
+             if upcoming else 'none'),
         ))
-    widths = [max(len(row[column]) for row in rows) for column in range(3)]  # fit each column to its contents
+    # fit each column to its contents
+    widths = [max(len(row[column]) for row in rows) for column in range(3)]
     print(f'\n=== Dashboard: {len(patients)} patient(s) ===')
     for row in rows:
-        print('  '.join(text.ljust(width) for text, width in zip(row, widths)) + '  ' + row[3])
+        print('  '.join(text.ljust(width)
+                        for text, width in zip(row, widths))
+              + '  ' + row[3])
 
     for i in patients:
         print(f'\n--- {users[i].full_name()} ({users[i].email}) ---')
-        print('Conditions:', ', '.join(get_record(records, i)['conditions']) or 'none')
+        print('Conditions:',
+              ', '.join(get_record(records, i)['conditions']) or 'none')
         print('Mood over the last 14 days:')
-        print(mood_chart([m for m in moods if m['patient'] == i], date.today()))
+        print(mood_chart([m for m in moods if m['patient'] == i],
+                         date.today()))
         upcoming = upcoming_appointments(i)
         if not upcoming:
             print('No upcoming appointments.')
         else:
             print('Upcoming appointments:')
             for b in upcoming:
-                print(f"  {format_date(b['date'])} {b['time']} ({b['status']})")
+                print(f"  {format_date(b['date'])} {b['time']} "
+                      f"({b['status']})")
