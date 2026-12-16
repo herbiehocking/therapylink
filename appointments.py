@@ -4,8 +4,8 @@ from datetime import date, datetime, timedelta
 import storage
 from validation import ValidationError, ask_menu
 
-# Bookable time slots
-SLOT_TIMES = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"]
+# Bookable time slots (a tuple, so the list cannot be changed by accident)
+SLOT_TIMES = ("09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00")
 
 # Three booking states
 REQUESTED = "requested"
@@ -19,9 +19,10 @@ _DATE_IN = "%d/%m/%Y"  # User input format: 08/12/2026
 _DATE_OUT = "%Y-%m-%d"  # Storage format: 2026-12-08
 _TIMESTAMP = "%Y-%m-%dT%H:%M:%S"  # Email timestamp
 
-MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+# Month and day names for readable dates (tuples, as they never change)
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
 # --------------------------------------------------------------------------- #

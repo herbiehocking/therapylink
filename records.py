@@ -4,9 +4,11 @@ from storage import load, save, name_of
 from appointments import bookings_for, format_date, format_timestamp
 
 
-CONDITIONS = ['Anxiety', 'Depression', 'Bipolar disorder', 'OCD', 'PTSD',
+# The predefined conditions an MHWP can choose from (a tuple, so the list
+# cannot be changed by accident)
+CONDITIONS = ('Anxiety', 'Depression', 'Bipolar disorder', 'OCD', 'PTSD',
               'Panic disorder', 'Eating disorder', 'Insomnia', 'ADHD',
-              'Schizophrenia']
+              'Schizophrenia')
 
 
 def ask_condition():

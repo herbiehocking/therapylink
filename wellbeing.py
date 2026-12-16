@@ -3,7 +3,10 @@ from storage import load, save
 from datetime import date, datetime
 from validation import ask_name, ask_email, ask_text, ask_menu, ask_mood
 from appointments import format_timestamp
-MEDITATIONS = [
+
+# The built-in catalogue of exercises (a tuple, so it cannot be changed by
+# accident)
+MEDITATIONS = (
     {
         "title": "Mindfulness of Breath",
         "keywords": "breathing mindfulness relaxation",
@@ -39,10 +42,7 @@ MEDITATIONS = [
         "url": ("https://insighttimer.com/vickyeqyoga/guided-meditations/"
                 "progressive-muscle-relaxation-30")
     }
-
-
-
-]
+)
 
 
 # How each editable field is named on screen
