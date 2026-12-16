@@ -2,6 +2,7 @@ import os
 from datetime import date, datetime, timedelta
 
 import storage
+from display import style
 from validation import ValidationError, ask_menu
 
 # Bookable time slots (a tuple, so the list cannot be changed by accident)
@@ -479,8 +480,8 @@ def patient_appointments_menu(username):
                 continue
             try:
                 booking = request_booking(username, mhwp, d, t)
-                print(f"Requested appointment #{booking['id']} on "
-                      f"{format_date(d)} at {t}.")
+                print(style(f"Requested appointment #{booking['id']} on "
+                            f"{format_date(d)} at {t}.", "green"))
             except ValidationError as exc:
                 print(exc)
 
@@ -538,7 +539,7 @@ def mhwp_appointments_menu(username):
             try:
                 if answer == 1:
                     confirm_booking(b["id"], username)
-                    print("Appointment confirmed.")
+                    print(style("Appointment confirmed.", "green"))
                 elif answer == 2:
                     cancel_booking(b["id"], username)
                     print("Request cancelled.")

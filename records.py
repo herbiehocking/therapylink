@@ -3,6 +3,7 @@ from validation import ask_menu, ask_text, MOODS
 from storage import load, save, name_of
 from appointments import bookings_for, format_date, format_timestamp
 import alerts
+from display import box
 import screening
 
 
@@ -183,11 +184,11 @@ def dashboard(mhwp_user, users):
     print(f'\n=== Dashboard: {len(patients)} patient(s) ===')
     pending = alerts.alerts_for(patients)
     if pending:
-        print(f'Wellbeing alerts not yet reviewed ({len(pending)}), '
-              f'newest first; use Review alerts to clear them:')
-        for alert in pending:
-            print('  ' + alerts.describe(alert))
-        print()
+        urgent = any(alert['urgent'] for alert in pending)
+        print(box([f'Wellbeing alerts not yet reviewed ({len(pending)}), '
+                   f'newest first; use Review alerts to clear them:']
+                  + [alerts.describe(alert) for alert in pending],
+                  'red' if urgent else 'yellow'))
     for row in rows:
         print('  '.join(text.ljust(width)
                         for text, width in zip(row, widths))

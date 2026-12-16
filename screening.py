@@ -12,6 +12,7 @@ from datetime import date, datetime
 import storage
 from alerts import raise_alert, who_was_told
 from appointments import format_timestamp
+from display import box
 from validation import ValidationError, ask_menu
 
 # How often each problem has bothered the patient; the score is the index
@@ -218,7 +219,7 @@ def take_questionnaire(user, code):
     band = severity(code, total)
     alert = None
     if needs_crisis_support(code, answers):
-        print("\n" + CRISIS_SUPPORT)
+        print("\n" + box(CRISIS_SUPPORT.splitlines(), "red"))
         alert = raise_alert(user.username, "answered PHQ-9 question 9 "
                             "(thoughts of self-harm)", urgent=True)
     elif band == "Severe":

@@ -13,6 +13,7 @@ import screening
 import storage
 import validation
 import wellbeing
+from display import box, style
 from users import MHWP, Patient
 
 LOG_FILE = os.path.join(storage.DATA_DIR, "app.log")
@@ -95,8 +96,8 @@ def register(users):
     users[user.username] = user
     storage.save_users(users)
     logging.info("%s registered as %s", user.username, user.role)
-    print(f"Account created for {user.full_name()}. You can now log in as "
-          f"{user.username}.")
+    print(style(f"Account created for {user.full_name()}. You can now log "
+                f"in as {user.username}.", "green"))
     return user
 
 
@@ -193,7 +194,8 @@ def run_app():
     """Prepare the data, then let people log in, log out and register until
     someone chooses Quit."""
     enable_colours()
-    print("=== Welcome to TherapyLink ===")
+    print(box(["Welcome to TherapyLink",
+               "Mental health support for patients and practitioners"]))
     storage.prepare_data()
     print(SAMPLE_LOGINS)
     while True:
