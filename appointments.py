@@ -25,8 +25,8 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
-# Calendar marks shown in colour: requested and confirmed
-MARK_STYLES = {"R": "yellow", "C": "green"}
+# Calendar marks shown in colour: requested, confirmed and unavailable
+MARK_STYLES = {"R": "yellow", "C": "green", "-": "light grey"}
 
 
 # --------------------------------------------------------------------------- #
@@ -388,8 +388,10 @@ def calendar_text(username):
             taken[(b["date"], b["time"])] = (
                 "R" if b["status"] == REQUESTED else "C")
 
-    lines = [box(["Key: . free   R requested   C confirmed   - unavailable"]),
-             "",
+    key = ("Key: . free   " + style("R", MARK_STYLES["R"]) + " requested   "
+           + style("C", MARK_STYLES["C"]) + " confirmed   "
+           + style("-", MARK_STYLES["-"]) + " unavailable")
+    lines = [box([key]), "",
              "            " + "  ".join(slot[:2] for slot in SLOT_TIMES)]
     for day in _weekdays(today, today + timedelta(weeks=MAX_WEEKS_AHEAD)):
         if day.weekday() == 0 and day != today:

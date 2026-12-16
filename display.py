@@ -14,7 +14,8 @@ import sys
 # ANSI codes for each style name
 STYLES = {"bold": "1", "italic": "3", "red": "31", "green": "32",
           "yellow": "33", "cyan": "36", "bright red": "91",
-          "bright green": "92", "bright yellow": "93", "grey": "90"}
+          "bright green": "92", "bright yellow": "93", "grey": "90",
+          "light grey": "37"}
 
 # The colour for each mood score, from 6 (dark green) to 1 (dark red)
 MOOD_STYLES = {6: "green", 5: "bright green", 4: "bright yellow",

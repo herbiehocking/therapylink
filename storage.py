@@ -264,6 +264,15 @@ def sample_data():
         (5, "patient1", "mhwp1", 1, 0, "09:00", "requested", None),
         (6, "patient4", "mhwp2", 1, 1, "13:00", "requested", None),
         (7, "patient5", "mhwp3", 1, 2, "15:00", "confirmed", None),
+        (8, "patient2", "mhwp1", 0, 4, "15:00", "confirmed", None),
+        (9, "patient1", "mhwp1", 1, 2, "10:00", "confirmed", None),
+        (10, "patient2", "mhwp1", 1, 3, "14:00", "requested", None),
+        (11, "patient1", "mhwp1", 2, 1, "11:00", "requested", None),
+        (12, "patient2", "mhwp1", 2, 2, "09:00", "confirmed", None),
+        (13, "patient1", "mhwp1", 3, 0, "13:00", "requested", None),
+        (14, "patient3", "mhwp2", 1, 3, "10:00", "confirmed", None),
+        (15, "patient4", "mhwp2", 2, 2, "15:00", "requested", None),
+        (16, "patient5", "mhwp3", 2, 0, "11:00", "requested", None),
     )
     bookings = []
     for (booking_id, patient, mhwp, week, weekday, time, status,
