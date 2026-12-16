@@ -4,12 +4,14 @@ A command-line mental health management system for COMP0066. Patients, mental he
 
 ## Features
 
-- **Patients** edit their details, record a daily mood on a six-colour scale with a comment, keep a journal, search meditation and relaxation exercises, book and cancel appointments on their MHWP's calendar, and read emails about their bookings.
-- **MHWPs** see a dashboard of their patients with a 14-day mood chart for each, a four-week calendar, appointment requests to confirm or cancel, and an inbox. They add conditions (from a fixed list) and notes to their patients' records.
+- **Patients** edit their details, record a daily mood on a six-colour scale with a comment, keep a journal, search meditation and relaxation exercises, book and cancel appointments on their MHWP's calendar, read emails about their bookings, and complete the PHQ-9 (depression) and GAD-7 (anxiety) questionnaires, with crisis contacts shown straight away if an answer suggests a risk of self-harm.
+- **MHWPs** see a dashboard of their patients with a 14-day mood chart and PHQ-9 and GAD-7 scores and trends for each, a four-week calendar, appointment requests to confirm or cancel, and an inbox. They add conditions (from a fixed list) and notes to their patients' records.
 - **Anyone** can register as a patient or MHWP; new patients wait for the admin to allocate them an MHWP.
 - **The admin** allocates patients to MHWPs; edits, deletes, disables and re-enables patients and MHWPs; and sees a summary that includes each MHWP's confirmed bookings this week.
 
 Every change is saved straight away. Bad input gets a short message and the question again, never a traceback. Emails are simulated: they arrive in the app's inbox and are also written to `data/outbox/`.
+
+The PHQ-9 and GAD-7 were developed by Drs Robert L. Spitzer, Janet B.W. Williams, Kurt Kroenke and colleagues, with an educational grant from Pfizer Inc.; no permission is required to reproduce them. They screen for symptoms and do not give a diagnosis.
 
 ## Running
 
