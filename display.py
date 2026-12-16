@@ -7,6 +7,7 @@ characters) everything falls back to plain text, so nothing can crash.
 """
 
 import os
+import re
 import shutil
 import sys
 
@@ -90,17 +91,25 @@ def banner(title, text, width):
                       style("╰" + "─" * (width - 2) + "╯", "cyan")])
 
 
+def visible_length(text):
+    """Return how many characters of text show on screen (colour codes
+    take no space)."""
+    return len(re.sub(r"\x1b\[[0-9;]*m", "", text))
+
+
 def box(lines, colour="cyan", width=None):
     """Return the lines inside a rounded box (or a +-| box when lines are
     off), with the border in the given colour; width stretches the box to
-    that many characters."""
-    width = max(max(len(line) for line in lines), (width or 0) - 4)
+    that many characters. Lines may contain colours."""
+    width = max(max(visible_length(line) for line in lines),
+                (width or 0) - 4)
     if lines_on():
         top, side, bottom = "╭" + "─" * (width + 2) + "╮", "│", \
             "╰" + "─" * (width + 2) + "╯"
     else:
         top = bottom = "+" + "-" * (width + 2) + "+"
         side = "|"
-    rows = [style(side, colour) + " " + line.ljust(width) + " "
+    rows = [style(side, colour) + " " + line
+            + " " * (width - visible_length(line)) + " "
             + style(side, colour) for line in lines]
     return "\n".join([style(top, colour)] + rows + [style(bottom, colour)])

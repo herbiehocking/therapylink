@@ -12,7 +12,7 @@ from datetime import date, datetime
 import storage
 from alerts import raise_alert, who_was_told
 from appointments import format_timestamp
-from display import box, heading, style
+from display import box, heading, style, terminal_width
 from validation import ValidationError, ask_menu
 
 # How often each problem has bothered the patient; the score is the index
@@ -106,8 +106,9 @@ def ask_questionnaire(code):
     scores (0 to 3), or None if the patient cancels."""
     questionnaire = QUESTIONNAIRES[code]
     questions = questionnaire["questions"]
-    print(f"\n{questionnaire['name']}: {INTRO}")
-    print(style(NOT_A_DIAGNOSIS, "italic", "grey"))
+    print("\n" + box([f"{questionnaire['name']}: {INTRO}",
+                      style(NOT_A_DIAGNOSIS, "italic", "grey")],
+                     width=terminal_width()))
     answers = []
     for number, question in enumerate(questions, start=1):
         choice = ask_menu(ANSWERS, back_label="Cancel",

@@ -2,7 +2,7 @@ import os
 from datetime import date, datetime, timedelta
 
 import storage
-from display import heading, style
+from display import box, heading, style
 from validation import ValidationError, ask_menu
 
 # Bookable time slots (a tuple, so the list cannot be changed by accident)
@@ -388,7 +388,8 @@ def calendar_text(username):
             taken[(b["date"], b["time"])] = (
                 "R" if b["status"] == REQUESTED else "C")
 
-    lines = ["Key: . free   R requested   C confirmed   - unavailable", "",
+    lines = [box(["Key: . free   R requested   C confirmed   - unavailable"]),
+             "",
              "            " + "  ".join(slot[:2] for slot in SLOT_TIMES)]
     for day in _weekdays(today, today + timedelta(weeks=MAX_WEEKS_AHEAD)):
         if day.weekday() == 0 and day != today:
