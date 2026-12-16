@@ -6,6 +6,7 @@ A command-line mental health management system for COMP0066. Patients, mental he
 
 - [`docs/plan.md`](docs/plan.md): deadline, decisions, required features, roles and timeline
 - [`docs/architecture.md`](docs/architecture.md): flow, modules, data files, shared functions, rules and edge cases
+- [`docs/testing.md`](docs/testing.md): the test checklist, one row per line of the brief plus the edge cases, with results
 
 ## Running
 
