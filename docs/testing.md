@@ -13,8 +13,8 @@ One row for every line of the [project brief](plan.md#required-features), plus t
 **Menus:**
 
 - **Admin:** 1 Allocate, 2 Edit, 3 Delete, 4 Disable or enable, 5 Summary. User lists show mhwp1 to mhwp3 as options 1 to 3, then patient1 to patient6 as 4 to 9.
-- **Patient:** 1 Edit my details, 2 Record today's mood, 3 Write a journal entry, 4 Read my journal, 5 Search meditation, 6 Appointments and inbox (1 Book, 2 My appointments, 3 Inbox).
-- **MHWP:** 1 Dashboard, 2 Appointments and inbox (1 My calendar, 2 Appointment requests, 3 Confirmed appointments, 4 Inbox), 3 Patient records.
+- **Patient:** 1 Edit my details, 2 Record today's mood, 3 Write a journal entry, 4 Read my journal, 5 Search meditation, 6 Appointments and inbox (1 Book, 2 My appointments, 3 Inbox), 7 Wellbeing questionnaires.
+- **MHWP:** 1 Dashboard, 2 Appointments and inbox (1 My calendar, 2 Appointment requests, 3 Confirmed appointments, 4 Inbox), 3 Patient records, 4 Review alerts.
 
 **Automated tests** (run on Ubuntu and Windows by GitHub on every pull request):
 
@@ -33,7 +33,7 @@ Run on Wed 16 Dec 2026 against `main` at `19e3e60` (the branch that added this c
 - **Python 3.13** (the lab version): GitHub ran the unit tests, the walkthrough and the PEP 8 check on fresh Ubuntu and Windows machines for the same code, and all passed.
 - **One expected result was corrected** while running (M1): free slots today show `-`, but today's own appointments still show `R` or `C`, so the MHWP can see them.
 - **Registration** (R1 to R4) was added afterwards, at the module leader's request on the forum, and its rows were run the same way.
-- **Questionnaires** (Q1 to Q8) were added later as an extra feature, and their rows were run the same way.
+- **Questionnaires** (Q1 to Q8) and **wellbeing alerts** (W1 to W6) were added later as extra features, and their rows were run the same way.
 - **Not yet checked:** a clean-machine install (I1) and the mood colours on a Windows console.
 
 ## Login and logout
@@ -122,6 +122,17 @@ The PHQ-9 (depression) and GAD-7 (anxiety) are the standard screening questionna
 | Q6 | A patient sees their past results | patient1: 7, 3; then patient6: 7, 3 | Amelia's sample results, oldest first, e.g. `PHQ-9  6/27  Mild`; patient6: `You have not completed any questionnaires yet.` | `test_past_results_screen` | Pass |
 | Q7 | The MHWP sees scores and trends | After Q2 and Q4, mhwp2: 1 | PHQ-9 and GAD-7 columns in the table (`0 (Minimal)`, `21 (Severe)`), and each patient's history with the change, e.g. `PHQ-9: 7 (Mild) on 18 Nov -> 13 (Moderate) on 02 Dec, up 6` | `test_dashboard_shows_questionnaire_scores_and_history` | Pass |
 | Q8 | Deleting a patient removes their results | Admin: 3, 7 (Mohammed Khan), 1 | `Mohammed Khan was deleted.`; none of his results remain | `test_results_oldest_first_and_removed_on_delete` | Pass |
+
+## Wellbeing alerts (extra feature)
+
+| ID | Requirement | Steps | Expected | Automated | Result |
+|---|---|---|---|---|---|
+| W1 | Urgent alert for PHQ-9 question 9 | patient1: 7, 1; answer `1` to questions 1 to 8, `2` to question 9 | Crisis contacts, then `...your MHWP and your emergency contact have been told.`; mhwp1 gets `URGENT Wellbeing alert: Amelia Hughes`; the emergency contact gets `Please check on Amelia` | `test_urgent_alert_also_emails_the_emergency_contact` | Pass |
+| W2 | Alert for a severe score | patient3: 7, 2; answer `4` to all 7 | `...your MHWP has been told.`; mhwp2 is emailed, the emergency contact is not | `test_severe_score_alerts_the_mhwp_but_mild_does_not` | Pass |
+| W3 | Alert for three very low moods in a row | patient2 (very low on the last two days in the sample data): 2, 1 | `Your mood has been very low for a few days.`; mhwp1 is emailed | `test_three_very_low_moods_alert_the_mhwp`, *a third very low mood ...* | Pass |
+| W4 | No MHWP: the admin is told | patient6 (unallocated): 7, 2; answer `4` to all 7 | `...the TherapyLink admin has been told.`; the admin is emailed | `test_admin_told_when_there_is_no_enabled_mhwp` | Pass |
+| W5 | The MHWP sees and reviews alerts | After W1 and W3, mhwp1: 1; then 4, 1, 1 | The dashboard lists `Wellbeing alerts not yet reviewed (2)`; each is marked reviewed until `There are no wellbeing alerts to review.` | `test_describe_and_review_menu`, *a third very low mood ...* | Pass |
+| W6 | No repeat alert on the same day | After W2, patient3 does the GAD-7 again (Replace) with the same answers | The patient is still told; no second email | `test_same_reason_only_once_a_day` | Pass |
 
 ## Persistence
 

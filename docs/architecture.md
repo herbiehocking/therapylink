@@ -21,7 +21,7 @@ role menu, reloading the user each time so every saved change shows
   patient -> edit details | record mood | write journal | read journal | meditation search
              | appointments and inbox: book | my appointments (cancel) | inbox
              | questionnaires: PHQ-9 | GAD-7 | my past results
-  mhwp    -> dashboard | patient records
+  mhwp    -> dashboard | patient records | review alerts
              | appointments and inbox: calendar | requests (confirm or cancel)
                | confirmed (cancel) | inbox
   0 -> Logout, back to the welcome menu
@@ -40,8 +40,9 @@ every change is saved straight away
 | `wellbeing.py` | Haytham | Patient details, mood, journal, meditation search and its catalogue |
 | `appointments.py` | Yuhan | Bookings, date and time checks, `SLOT_TIMES`, the calendar, emails and the inbox |
 | `records.py` | Danny | `CONDITIONS`, patient records, the MHWP dashboard and mood chart |
+| `alerts.py` | Herbie | Wellbeing alerts: spotting a very low mood streak, raising alerts by email, and reviewing them |
 | `screening.py` | Herbie | The PHQ-9 and GAD-7 questionnaires (`QUESTIONNAIRES`), scoring, severity bands, crisis contacts, and patients' results |
-| `test_admin.py`, `test_appointments.py`, `test_records.py`, `test_screening.py`, `test_validation.py` | Herbie, Yuhan | Unit tests (`python3 -m unittest discover`) |
+| `test_admin.py`, `test_alerts.py`, `test_appointments.py`, `test_records.py`, `test_screening.py`, `test_validation.py` | Herbie, Yuhan | Unit tests (`python3 -m unittest discover`) |
 | `tests/smoke_test.py` | Herbie | A walkthrough that runs `main.py` as a user would, for every role |
 
 ### Data
@@ -88,6 +89,8 @@ Everything lives in `data/`, next to `main.py`, which is not committed: `storage
 
 **`screenings.json`**: a list of questionnaire results: `patient`, `questionnaire` (`PHQ-9` or `GAD-7`), `timestamp` and `answers` (one score from 0 to 3 per question). Totals and severity bands are worked out from the answers when shown.
 
+**`alerts.json`**: a list of alerts: `id`, `patient`, `reason`, `urgent`, `sent_to` (MHWP or `admin`), `timestamp` and `reviewed`.
+
 **`counters.json`**: the last id used for `bookings` and `emails`, so an id is never reused.
 
 **`app.log`**: logins (and failed attempts), logouts, resets, unreadable files and unexpected errors (with full details); never passwords.
@@ -132,6 +135,8 @@ Functions used outside their own file. `main.py` also calls each feature's menu 
 | `remove_appointments_for(username)` | Yuhan | Username | Deletes their bookings and their inbox |
 | `remove_wellbeing_for(username)` | Haytham | Patient username | Deletes their moods and journal |
 | `remove_record_for(username)` | Danny | Patient username | Deletes their record |
+| `raise_alert(username, reason, urgent=False)` | Herbie | Patient username, reason | Saves the alert and emails the MHWP or admin (and the emergency contact if urgent); once per reason per day |
+| `remove_alerts_for(username)` | Herbie | Patient username | Deletes their alerts |
 | `remove_screenings_for(username)` | Herbie | Patient username | Deletes their questionnaire results |
 | `latest_summary(username, code)`, `history_line(username, code)` | Herbie | Patient username, `PHQ-9` or `GAD-7` | The latest score and band, e.g. `13 (Moderate)`, or every result with the change since the first, for the dashboard |
 
@@ -155,7 +160,7 @@ Nathan's code reuses everyone else's: reallocation calls `cancel_bookings_for`; 
 - **Disabled users** can log in and log out, nothing else. The admin cannot be disabled, deleted or edited.
 - **Disabled MHWPs** cannot take new bookings or new patients; their patients are told to contact the admin.
 - **Allocation**: one MHWP per patient. Reallocating cancels the patient's upcoming bookings with the old MHWP and emails both.
-- **Deleting a patient** cancels their upcoming bookings (emailing the MHWP), then removes them and everything linked to them: bookings, emails, moods, journal, record and questionnaire results.
+- **Deleting a patient** cancels their upcoming bookings (emailing the MHWP), then removes them and everything linked to them: bookings, emails, moods, journal, record, questionnaire results and alerts.
 - **Deleting an MHWP** cancels their upcoming bookings (emailing each patient), leaves their patients unallocated, then removes them.
 - **Booking**: only an allocated patient can book, with their own MHWP; slots from `SLOT_TIMES`, from tomorrow up to four weeks ahead; a slot that is already requested or confirmed cannot be booked again.
 - **Cancelling**: the patient can cancel a requested or confirmed booking; the MHWP can confirm or cancel a request and cancel a confirmed booking. Past appointments cannot be changed.
@@ -163,6 +168,7 @@ Nathan's code reuses everyone else's: reallocation calls `cancel_bookings_for`; 
 - **Current week** means Monday to Sunday of the week containing today.
 - **Mood**: one entry per day; entering it again replaces today's after asking.
 - **Questionnaires**: one PHQ-9 and one GAD-7 per day; retaking asks first, then replaces today's result. Any answer above `Not at all` to PHQ-9 question 9 (thoughts of self-harm) shows crisis contacts at once: 999, NHS 111 and Samaritans (116 123). Results say they are a screening, not a diagnosis.
+- **Alerts**: urgent for PHQ-9 question 9 above `Not at all`; normal for a Severe PHQ-9 or GAD-7, or three days in a row with a mood of 2 or lower. They go to the patient's MHWP, or the admin if there is no enabled MHWP; urgent ones also email the emergency contact, without the answers. The patient is told who was told. One alert per reason per patient per day.
 - **Records**: an MHWP only sees and edits their own patients.
 - **Realistic data**: names use letters, spaces, hyphens and apostrophes (2 to 30 characters); emails have one `@`, a name and a domain containing a dot; dates must exist on the calendar; conditions come only from `CONDITIONS`.
 - **Persistence**: every change is saved straight away, so closing the app never loses anything.
