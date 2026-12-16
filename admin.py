@@ -174,13 +174,14 @@ def allocate_patient(admin_user, users):
 
     #Split the users into patients and MHWPs
     patients = [user for user in users.values() if user.role == "patient"]
-    mhwps = [user for user in users.values() if user.role == "mhwp"]
+    #Only enabled MHWPs are offered, as a disabled MHWP cannot log in or take bookings
+    mhwps = [user for user in users.values() if user.role == "mhwp" and not user.disabled]
 
     if not patients:
         print("There are no patients to allocate.")
         return
     if not mhwps:
-        print("There are no MHWPs to allocate patients to.")
+        print("There are no enabled MHWPs to allocate patients to.")
         return
 
     #Gives list of patients and MHWPs to choose from, and allocates the patient to the chosen MHWP

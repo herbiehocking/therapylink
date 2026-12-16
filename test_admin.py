@@ -5,6 +5,7 @@ import shutil
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from unittest.mock import patch
 
 import admin
 import storage
@@ -31,6 +32,24 @@ class AdminTests(unittest.TestCase):
         with redirect_stdout(output):
             function(user, self.users)
         return output.getvalue()
+
+    def run_with_input(self, function, typed):
+        """Call an admin function as the admin, typing the given answers, and return what it printed."""
+        with patch("builtins.input", side_effect=typed):
+            return self.run_quietly(function, self.users["admin"])
+
+    def test_disabled_mhwp_is_not_offered(self):
+        self.users["mhwp1"].disabled = True
+        output = self.run_with_input(admin.allocate_patient, ["6", "0"])  # patient6, then back
+        self.assertNotIn("(mhwp1)", output)
+        self.assertIn("(mhwp2)", output)
+        self.assertIsNone(storage.load_users()["patient6"].mhwp)
+
+    def test_no_enabled_mhwps(self):
+        for username in ("mhwp1", "mhwp2", "mhwp3"):
+            self.users[username].disabled = True
+        output = self.run_with_input(admin.allocate_patient, [])  # stops before asking anything
+        self.assertIn("There are no enabled MHWPs to allocate patients to.", output)
 
     def test_only_admin_passes_the_check(self):
         with redirect_stdout(io.StringIO()):
