@@ -12,7 +12,9 @@ python3 main.py [--help | --reset]
   --reset  ask for "yes", restore the sample data and stop
 prepare_data: first run -> create the sample data; unreadable file -> back it up and reset it;
               users missing or unreadable -> restore the sample users
-login loop: wrong details -> "Invalid username or password." and ask again; 0 -> quit
+welcome menu: 1 Log in | 2 Register | 0 Quit
+  log in: wrong details -> "Invalid username or password." and ask again; 0 -> back
+  register: patient or MHWP; username, password (twice), names, email(s); 0 -> cancel
 role menu, reloading the user each time so every saved change shows
   deleted user -> logged out; disabled user -> only Logout
   admin   -> allocate | edit | delete | disable or enable | summary
@@ -21,7 +23,7 @@ role menu, reloading the user each time so every saved change shows
   mhwp    -> dashboard | patient records
              | appointments and inbox: calendar | requests (confirm or cancel)
                | confirmed (cancel) | inbox
-  0 -> Logout, back to the login loop
+  0 -> Logout, back to the welcome menu
 every change is saved straight away
 ```
 
@@ -29,7 +31,7 @@ every change is saved straight away
 
 | File | Owner | Holds |
 |---|---|---|
-| `main.py` | Herbie | Start-up, `--help` and `--reset`, login loop, role menus, logout, error handling and logging |
+| `main.py` | Herbie | Start-up, `--help` and `--reset`, the welcome menu, login, registration, role menus, logout, error handling and logging |
 | `storage.py` | Herbie | Loading and saving every JSON file, recovering unreadable files, sample data |
 | `users.py` | Herbie | `User` base class with `Admin`, `Patient` and `MHWP` subclasses |
 | `admin.py` | Nathan | Admin features, each checking the caller is the admin |
@@ -37,7 +39,7 @@ every change is saved straight away
 | `wellbeing.py` | Haytham | Patient details, mood, journal, meditation search and its catalogue |
 | `appointments.py` | Yuhan | Bookings, date and time checks, `SLOT_TIMES`, the calendar, emails and the inbox |
 | `records.py` | Danny | `CONDITIONS`, patient records, the MHWP dashboard and mood chart |
-| `test_admin.py`, `test_appointments.py`, `test_records.py` | Herbie, Yuhan | Unit tests (`python3 -m unittest discover`) |
+| `test_admin.py`, `test_appointments.py`, `test_records.py`, `test_validation.py` | Herbie, Yuhan | Unit tests (`python3 -m unittest discover`) |
 | `tests/smoke_test.py` | Herbie | A walkthrough that runs `main.py` as a user would, for every role |
 
 ### Data
@@ -51,7 +53,7 @@ Everything lives in `data/`, next to `main.py`, which is not committed: `storage
 | Field | Type | Notes |
 |---|---|---|
 | `username` | text | `admin`, `patient1`, `mhwp1`, ...; never changes |
-| `password` | text | Empty for every sample user |
+| `password` | text | Empty for every sample user; at least 4 characters for a registered user |
 | `role` | text | `admin`, `patient` or `mhwp` |
 | `first_name`, `last_name`, `email` | text | |
 | `disabled` | true/false | |
@@ -114,6 +116,7 @@ Functions used outside their own file. `main.py` also calls each feature's menu 
 | User objects | Herbie | | `.username`, `.role`, names, `.email`, `.disabled` (patients also `.emergency_email`, `.mhwp`); `full_name()`, `check_password()`, `to_dict()`, `User.from_dict()` |
 | `ask_menu(options, title=None, back_label="Back")` | Haytham | Option names, an optional title | Prints a numbered menu and returns the number chosen; `0` is `back_label` |
 | `ask_name`, `ask_email`, `ask_text` | Haytham | Prompt | A valid value, or `None` if the user typed `0` to go back |
+| `ask_username(prompt, taken)`, `ask_new_password()` | Herbie | Prompt, usernames in use | A new, unused username (in lower case) or a password typed twice, or `None` for `0` |
 | `ask_mood()` | Haytham | | A score from `MOODS`, or `None` |
 | `ValidationError` | Haytham | | The one exception for bad input (a `ValueError`): the booking checks raise it, and the menus print its message |
 | `edit_details(user, fields)` | Haytham | A user object, the fields that may be edited | Asks for each new value (Enter keeps the old one, `0` cancels), validates, saves |
@@ -141,6 +144,7 @@ Nathan's code reuses everyone else's: reallocation calls `cancel_bookings_for`; 
 ### Rules
 
 - **Login**: usernames and passwords must match exactly; every sample password is empty.
+- **Registration**: anyone can register as a patient or MHWP (the admin is the only admin). Usernames are 3 to 20 letters or digits, start with a letter, and are unique in any case; passwords have at least 4 characters. New patients are unallocated until the admin allocates them.
 - **Disabled users** can log in and log out, nothing else. The admin cannot be disabled, deleted or edited.
 - **Disabled MHWPs** cannot take new bookings or new patients; their patients are told to contact the admin.
 - **Allocation**: one MHWP per patient. Reallocating cancels the patient's upcoming bookings with the old MHWP and emails both.

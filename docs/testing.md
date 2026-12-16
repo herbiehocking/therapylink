@@ -5,7 +5,7 @@ One row for every line of the [project brief](plan.md#required-features), plus t
 ## How to test
 
 1. Start each section from the sample data: `python3 main.py --reset`, type `yes`, then `python3 main.py`.
-2. Log in with a username and an empty password (just press Enter).
+2. At the welcome menu choose `1` (Log in), then give a username and an empty password (just press Enter).
 3. Run the rows of a section in order: some rely on an earlier row (noted in the steps).
 
 **Sample data:** patient1 Amelia Hughes and patient2 Oliver Bennett are allocated to mhwp1 James Okafor; patient3 Chloe Wright and patient4 Mohammed Khan to mhwp2 Priya Sharma; patient5 Ella O'Brien to mhwp3 Daniel Evans; patient6 Lucas Martin is unallocated. The admin is Sarah Collins.
@@ -32,6 +32,7 @@ Run on Wed 16 Dec 2026 against `main` at `19e3e60` (the branch that added this c
 - **How:** each row's exact keypresses were sent to `main.py`, with a fresh copy of the app and its sample data for each section, on macOS with Python 3.14.10: 72 runs of the app, with no traceback or `Something went wrong`, and no `ERROR` in any `data/app.log`. Rows covered only by unit tests (A15, E6) were checked by running the named tests.
 - **Python 3.13** (the lab version): GitHub ran the unit tests, the walkthrough and the PEP 8 check on fresh Ubuntu and Windows machines for the same code, and all passed.
 - **One expected result was corrected** while running (M1): free slots today show `-`, but today's own appointments still show `R` or `C`, so the MHWP can see them.
+- **Registration** (R1 to R4) was added afterwards, at the module leader's request on the forum, and its rows were run the same way.
 - **Not yet checked:** a clean-machine install (I1) and the mood colours on a Windows console.
 
 ## Login and logout
@@ -41,7 +42,18 @@ Run on Wed 16 Dec 2026 against `main` at `19e3e60` (the branch that added this c
 | L1 | Every user type logs in with a username and an empty password (Note 1) | Log in as `admin`, then `mhwp1`, then `patient1`, each with an empty password | The role's menu, titled with the name, e.g. `=== Patient menu: Amelia Hughes ===` | *every role scenario* | Pass |
 | L2 | Wrong details are refused | Log in as `nobody`; then `patient1` with password `wrong` | `Invalid username or password.` each time, then asked again | *first run creates the sample data, bad logins are refused* | Pass |
 | L3 | Every user type logs out | From each role's menu, choose `0` | `Goodbye, <first name>. You have been logged out.` and back at the login | *every role scenario* | Pass |
-| L4 | Quit from the login | At the username prompt, type `0` | `Thank you for using TherapyLink.` and the app closes | *every scenario* | Pass |
+| L4 | Quit | At the welcome menu, choose `0` (Quit) | `Thank you for using TherapyLink.` and the app closes | *every scenario* | Pass |
+
+## Registration
+
+The module leader confirmed on the forum that users must be able to create an account, as well as the pre-registered sample users.
+
+| ID | Requirement | Steps | Expected | Automated | Result |
+|---|---|---|---|---|---|
+| R1 | A new patient registers and logs in | Welcome menu: 2, 1 (Patient); username `sam1`, password `abcd` twice, `Sam`, `Taylor`, `sam@example.com`, `kim@example.com`. Log in as `sam1`; 6, 1. As the admin: 5 | `Account created for Sam Taylor. You can now log in as sam1.`; the patient menu; `You have no MHWP allocated; contact the admin.`; the Summary shows `Sam Taylor (sam1) -> Unallocated` | *a new patient registers and logs in; the admin allocates them* | Pass |
+| R2 | A new MHWP registers and logs in | Welcome menu: 2, 2 (MHWP); username `drlee`, password `secret` twice, `Maya`, `Lee`, `maya.lee@example.com`. Log in as `drlee`; 1 | `Account created for Maya Lee.`; the MHWP menu; `You do not have any patients yet.` | none | Pass |
+| R3 | Bad usernames, passwords, names and emails are refused | Register as a patient; try usernames `patient1`, `9lives`, `ab`, `Sam_1`; passwords `abc`, then `abcd` and `abce`; first name `A`; email `sam@` | `That username is already taken. Please choose another.`, `...must start with a letter and use only letters and numbers...`, `...must be between 3 and 20 characters...`, `Your password must be at least 4 characters...`, `The passwords do not match...`, then the D1 and D2 messages | `test_validation.py`, *a new patient registers ...* | Pass |
+| R4 | Registering can be cancelled | At the role menu choose `0`; then register again and type `0` at any question | Back at the welcome menu; `Registration cancelled.`; nothing is saved | *a new patient registers ...* | Pass |
 
 ## Admin
 
