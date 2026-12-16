@@ -3,7 +3,7 @@ from validation import ask_menu, ask_text, MOODS
 from storage import load, save, name_of
 from appointments import bookings_for, format_date, format_timestamp
 import alerts
-from display import MOOD_STYLES, box, style
+from display import MOOD_STYLES, box, heading, style, subheading
 import screening
 
 
@@ -25,10 +25,10 @@ def ask_condition():
 
 def add_condition_to_record(record, condition):
     if condition in record['conditions']:
-        print(f'{condition} is already in record')
+        print(f'\n{condition} is already in record')
         return False
     record['conditions'].append(condition)
-    print(f'{condition} added to record')
+    print(f'\n{condition} added to record')
     return True
 
 
@@ -43,10 +43,11 @@ def add_note_to_record(record, mhwp_username, text):
 def view_record(record):
     print('Conditions:', ', '.join(record['conditions']) or 'none')
     if len(record['notes']) == 0:
-        print('Notes are empty')
+        print('\nNotes are empty')
     else:
+        print('\nNotes:')
         for note in record['notes']:
-            print(f"{format_timestamp(note['timestamp'])}  "
+            print(f"  {format_timestamp(note['timestamp'])}  "
                   f"{name_of(note['mhwp'])}: {note['text']}")
 
 
@@ -62,7 +63,7 @@ def get_record(records, username):
 
 def records_menu(mhwp_username, patients, records):
     if not patients:
-        print('You have no patients yet.')
+        print('\nYou have no patients yet.')
         return
     while True:
         choice = ask_menu([name_of(p) for p in patients],
@@ -83,11 +84,12 @@ def records_menu(mhwp_username, patients, records):
                     # save straight away, so nothing is lost on closing
                     save('records', records)
             elif action == 2:
-                text = ask_text('Note (0 to go back): ')
+                text = ask_text('\nNote (0 to go back): ')
                 if text is not None:
                     add_note_to_record(record, mhwp_username, text)
                     save('records', records)
             elif action == 3:
+                print(heading(f'Record: {name_of(patient)}'))
                 view_record(record)
 
 
@@ -160,7 +162,7 @@ def dashboard(mhwp_user, users):
     records = load('records')
     moods = load('moods')
     if not patients:
-        print('You do not have any patients yet.')
+        print('\nYou do not have any patients yet.')
         return
 
     rows = [('Patient', 'Conditions', 'Latest mood', 'PHQ-9', 'GAD-7',
@@ -182,7 +184,7 @@ def dashboard(mhwp_user, users):
     # fit each column but the last to its contents
     widths = [max(len(row[column]) for row in rows)
               for column in range(len(rows[0]) - 1)]
-    print(f'\n=== Dashboard: {len(patients)} patient(s) ===')
+    print(heading(f'Dashboard: {len(patients)} patient(s)'))
     pending = alerts.alerts_for(patients)
     if pending:
         urgent = any(alert['urgent'] for alert in pending)
@@ -190,32 +192,33 @@ def dashboard(mhwp_user, users):
                    f'newest first; use Review alerts to clear them:']
                   + [alerts.describe(alert) for alert in pending],
                   'red' if urgent else 'yellow'))
+        print()
     for row in rows:
         print('  '.join(text.ljust(width)
                         for text, width in zip(row, widths))
               + '  ' + row[-1])
 
     for i in patients:
-        print(f'\n--- {users[i].full_name()} ({users[i].email}) ---')
+        print(subheading(f'{users[i].full_name()} ({users[i].email})'))
         print('Conditions:',
               ', '.join(get_record(records, i)['conditions']) or 'none')
-        print('Mood over the last 14 days:')
+        print('\nMood over the last 14 days:')
         print(mood_chart([m for m in moods if m['patient'] == i],
                          date.today()))
         history = [screening.history_line(i, code)
                    for code in screening.QUESTIONNAIRES]
         history = [line for line in history if line]
         if history:
-            print('Questionnaires (higher scores mean more symptoms):')
+            print('\nQuestionnaires (higher scores mean more symptoms):')
             for line in history:
                 print('  ' + line)
         else:
-            print('No questionnaires completed.')
+            print('\nNo questionnaires completed.')
         upcoming = upcoming_appointments(i)
         if not upcoming:
-            print('No upcoming appointments.')
+            print('\nNo upcoming appointments.')
         else:
-            print('Upcoming appointments:')
+            print('\nUpcoming appointments:')
             for b in upcoming:
                 print(f"  {format_date(b['date'])} {b['time']} "
                       f"({b['status']})")

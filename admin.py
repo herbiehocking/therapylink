@@ -7,6 +7,7 @@ from appointments import (bookings_for, cancel_bookings_for,
 from records import remove_record_for
 from screening import remove_screenings_for
 from alerts import remove_alerts_for
+from display import heading
 
 
 def is_admin(user):
@@ -30,7 +31,7 @@ def change_user_status(admin_user, users):
 
     # Nothing to show if every patient and MHWP has been deleted
     if not eligible:
-        print("There are no patients or MHWPs to disable or enable.")
+        print("\nThere are no patients or MHWPs to disable or enable.")
         return
 
     # Swaps the status of the user from enabled to disabled and vice versa
@@ -53,7 +54,7 @@ def change_user_status(admin_user, users):
     )
 
     status = "disabled" if user.disabled else "enabled"
-    print(f"{user.full_name()} is now {status}.")
+    print(f"\n{user.full_name()} is now {status}.")
 
 
 def edit_user_details(admin_user, users):
@@ -67,7 +68,7 @@ def edit_user_details(admin_user, users):
     ]
 
     if not eligible:
-        print("There are no patients or MHWPs to edit.")
+        print("\nThere are no patients or MHWPs to edit.")
         return
 
     # choose who to edit
@@ -101,9 +102,10 @@ def show_admin_summary(admin_user, users):
     sunday = monday + timedelta(days=6)
 
     # Gives number of patients, MHWPs and allocations for the week
+    print(heading("Summary"))
     print(f"Patients: {len(patients)}")
     print(f"MHWPs: {len(mhwps)}")
-    print(f"Allocations ({len([p for p in patients if p.mhwp])}):")
+    print(f"\nAllocations ({len([p for p in patients if p.mhwp])}):")
 
     for patient in patients:
         assigned_mhwp = users.get(patient.mhwp) if patient.mhwp else None
@@ -113,7 +115,7 @@ def show_admin_summary(admin_user, users):
         )
         print(f"  {patient.full_name()} ({patient.username}) -> {allocation}")
 
-    print(f"Confirmed bookings per MHWP "
+    print(f"\nConfirmed bookings per MHWP "
           f"({monday:%a %d %b %Y} to {sunday:%a %d %b %Y}):")
     for mhwp in mhwps:
         bookings = bookings_for(
@@ -136,7 +138,7 @@ def delete_user(admin_user, users):
     ]
 
     if not eligible:
-        print("There are no patients or MHWPs to delete.")
+        print("\nThere are no patients or MHWPs to delete.")
         return
 
     choice = ask_menu([
@@ -174,7 +176,7 @@ def delete_user(admin_user, users):
         "users",
         {username: item.to_dict() for username, item in users.items()},
     )
-    print(f"{user.full_name()} was deleted.")
+    print(f"\n{user.full_name()} was deleted.")
 
 
 def allocate_patient(admin_user, users):
@@ -189,10 +191,10 @@ def allocate_patient(admin_user, users):
              if user.role == "mhwp" and not user.disabled]
 
     if not patients:
-        print("There are no patients to allocate.")
+        print("\nThere are no patients to allocate.")
         return
     if not mhwps:
-        print("There are no enabled MHWPs to allocate patients to.")
+        print("\nThere are no enabled MHWPs to allocate patients to.")
         return
 
     # Gives list of patients and MHWPs to choose from, and allocates the
@@ -214,7 +216,7 @@ def allocate_patient(admin_user, users):
     new_mhwp = mhwps[mhwp_choice - 1]
 
     if patient.mhwp == new_mhwp.username:
-        print(f"{patient.full_name()} is already allocated to "
+        print(f"\n{patient.full_name()} is already allocated to "
               f"{new_mhwp.full_name()}.")
         return
 
@@ -231,4 +233,4 @@ def allocate_patient(admin_user, users):
         "users",
         {username: user.to_dict() for username, user in users.items()},
     )
-    print(f"{patient.full_name()} is allocated to {new_mhwp.full_name()}.")
+    print(f"\n{patient.full_name()} is allocated to {new_mhwp.full_name()}.")

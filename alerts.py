@@ -139,4 +139,4 @@ def review_menu(mhwp_user, users):
         if choice == 0:
             return
         mark_reviewed(pending[choice - 1]["id"])
-        print("Alert marked as reviewed.")
+        print("\nAlert marked as reviewed.")

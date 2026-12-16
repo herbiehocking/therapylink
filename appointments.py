@@ -2,7 +2,7 @@ import os
 from datetime import date, datetime, timedelta
 
 import storage
-from display import style
+from display import heading, style
 from validation import ValidationError, ask_menu
 
 # Bookable time slots (a tuple, so the list cannot be changed by accident)
@@ -455,9 +455,9 @@ def inbox_menu(username):
             return
         e = emails[choice - 1]
         mark_read(e["id"])
-        print(f"\nSubject: {e['subject']}")
+        print(heading(f"Subject: {e['subject']}"))
         print(f"Received: {format_timestamp(e['timestamp'])}")
-        print(e["body"])
+        print("\n" + e["body"])
 
 
 def patient_appointments_menu(username):
@@ -471,10 +471,10 @@ def patient_appointments_menu(username):
             try:
                 mhwp = check_can_book(username)
             except ValidationError as exc:
-                print(exc)
+                print(f"\n{exc}")
                 continue
-            print(f"\nYour MHWP's calendar for the next {MAX_WEEKS_AHEAD} "
-                  f"weeks:")
+            print(heading(f"Your MHWP's calendar for the next "
+                          f"{MAX_WEEKS_AHEAD} weeks"))
             print(calendar_text(mhwp))
             d = ask_date()
             if d is None:
@@ -503,7 +503,7 @@ def patient_appointments_menu(username):
             if pick == 0:
                 continue
             b = active[pick - 1]
-            reason = input("Reason for cancelling (optional): ").strip()
+            reason = input("\nReason for cancelling (optional): ").strip()
             try:
                 cancel_booking(b["id"], username, reason)
                 print("Appointment cancelled.")
@@ -523,7 +523,8 @@ def mhwp_appointments_menu(username):
         if choice == 0:
             return
         if choice == 1:
-            print(f"\nYour calendar for the next {MAX_WEEKS_AHEAD} weeks:")
+            print(heading(f"Your calendar for the next {MAX_WEEKS_AHEAD} "
+                          f"weeks"))
             print(calendar_text(username))
 
         elif choice == 2:
@@ -543,12 +544,12 @@ def mhwp_appointments_menu(username):
             try:
                 if answer == 1:
                     confirm_booking(b["id"], username)
-                    print(style("Appointment confirmed.", "green"))
+                    print(style("\nAppointment confirmed.", "green"))
                 elif answer == 2:
                     cancel_booking(b["id"], username)
-                    print("Request cancelled.")
+                    print("\nRequest cancelled.")
             except ValidationError as exc:
-                print(exc)
+                print(f"\n{exc}")
 
         elif choice == 3:
             confirmed = bookings_for(username, status=CONFIRMED,
@@ -563,7 +564,7 @@ def mhwp_appointments_menu(username):
             if pick == 0:
                 continue
             b = confirmed[pick - 1]
-            reason = input("Reason for cancelling (optional): ").strip()
+            reason = input("\nReason for cancelling (optional): ").strip()
             try:
                 cancel_booking(b["id"], username, reason)
                 print("Appointment cancelled.")

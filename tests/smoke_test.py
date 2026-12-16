@@ -120,7 +120,7 @@ def main():
         ["Your GAD-7 score is 7 out of 21: Mild.", "not a diagnosis",
          "Your PHQ-9 score is 1 out of 27: Minimal.", "Samaritans",
          "your MHWP and your emergency contact have been told",
-         "Your questionnaire results, oldest first:"])
+         "Your questionnaire results, oldest first"])
 
     run("a third very low mood in a row alerts the MHWP", [
         "1", "patient2", "", "2", "1", "rough day", "0",

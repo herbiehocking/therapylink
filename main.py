@@ -13,10 +13,13 @@ import screening
 import storage
 import validation
 import wellbeing
-from display import box, style
+from display import banner, rule, style, terminal_width
 from users import MHWP, Patient
 
 LOG_FILE = os.path.join(storage.DATA_DIR, "app.log")
+
+WELCOME_TITLE = "Welcome to TherapyLink!"
+WELCOME_TEXT = "Mental health support for patients and practitioners"
 
 ROLE_TITLES = {"admin": "Admin", "mhwp": "Practitioner (MHWP)",
                "patient": "Patient"}
@@ -73,7 +76,7 @@ def register(users):
                                title="Register: choose your role")
     if role == 0:
         return None
-    print("Type 0 at any question to cancel.")
+    print("\nType 0 at any question to cancel.")
     questions = [
         lambda: validation.ask_username(
             "Username (3 to 20 letters or numbers): ", set(users)),
@@ -190,17 +193,26 @@ def enable_colours():
         os.system("")
 
 
+def screen_width():
+    """Return the width for the welcome banner and the lines that match it:
+    the terminal's width, but never narrower than the welcome text."""
+    return max(len(WELCOME_TITLE) + len(WELCOME_TEXT) + 5,
+               terminal_width())
+
+
 def run_app():
     """Prepare the data, then let people log in, log out and register until
     someone chooses Quit."""
     enable_colours()
-    print(box(["Welcome to TherapyLink",
-               "Mental health support for patients and practitioners"]))
+    width = screen_width()
+    print()
+    print(banner(WELCOME_TITLE, WELCOME_TEXT, width))
     storage.prepare_data()
-    print(SAMPLE_LOGINS)
+    print("  " + SAMPLE_LOGINS)  # lines up with the welcome text
     while True:
         choice = validation.ask_menu(["Log in", "Register"],
-                                     title="TherapyLink", back_label="Quit")
+                                     title="TherapyLink", back_label="Quit",
+                                     rule_width=width)
         if choice == 0:
             return
         if choice == 2:
@@ -212,7 +224,7 @@ def run_app():
         # latest details, so a name changed this session is used
         user = role_menu(user.username) or user
         logging.info("%s logged out", user.username)
-        print(f"Goodbye, {user.first_name}. You have been logged out.")
+        print(f"\nGoodbye, {user.first_name}. You have been logged out.")
 
 
 def reset_data():
@@ -254,6 +266,10 @@ def main(arguments):
         print("Something went wrong, so TherapyLink has to close. Please "
               "start it again: it checks and repairs its data on start-up. "
               "The details have been logged in data/app.log.")
+    print()
+    closing = rule(screen_width())
+    if closing:
+        print(closing)
     print("Thank you for using TherapyLink.")
 
 

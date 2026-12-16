@@ -7,6 +7,7 @@ characters) everything falls back to plain text, so nothing can crash.
 """
 
 import os
+import shutil
 import sys
 
 # ANSI codes for each style name
@@ -47,19 +48,53 @@ def style(text, *names):
     return f"\x1b[{codes}m{text}\x1b[0m"
 
 
-def heading(title):
-    """Return a menu heading: the title with a line under it, or
-    '=== title ===' when lines are off."""
+def terminal_width():
+    """Return the terminal's width less one column (writing in the last
+    column makes some consoles wrap), or 79 if it cannot be found."""
+    return shutil.get_terminal_size((80, 24)).columns - 1
+
+
+def heading(title, width=None):
+    """Return a menu heading: the title with a line under it as wide as
+    the terminal (or width, if given), or '=== title ===' when lines are
+    off."""
     if not lines_on():
         return "\n" + style(f"=== {title} ===", "bold", "cyan")
-    rule = "─" * min(len(title), 79)
-    return "\n" + style(title, "bold", "cyan") + "\n" + style(rule, "cyan")
+    return "\n" + style(title, "bold", "cyan") + "\n" + rule(
+        width or terminal_width())
 
 
-def box(lines, colour="cyan"):
+def subheading(title):
+    """Return a sub-heading: the title in bold, or '--- title ---' when
+    lines are off."""
+    if not lines_on():
+        return f"\n--- {title} ---"
+    return "\n" + style(title, "bold")
+
+
+def rule(width):
+    """Return a line of the given width, or '' when lines are off."""
+    return style("─" * width, "cyan") if lines_on() else ""
+
+
+def banner(title, text, width):
+    """Return the title (in bold) and text on one line, in a rounded box of
+    the given width (or a +-| box when lines are off)."""
+    plain = f"{title} {text}"
+    if not lines_on():
+        return box([plain], width=width)
+    gap = " " * (width - 4 - len(plain))
+    side = style("│", "cyan")
+    return "\n".join([style("╭" + "─" * (width - 2) + "╮", "cyan"),
+                      f"{side} {style(title, 'bold')} {text}{gap} {side}",
+                      style("╰" + "─" * (width - 2) + "╯", "cyan")])
+
+
+def box(lines, colour="cyan", width=None):
     """Return the lines inside a rounded box (or a +-| box when lines are
-    off), with the border in the given colour."""
-    width = max(len(line) for line in lines)
+    off), with the border in the given colour; width stretches the box to
+    that many characters."""
+    width = max(max(len(line) for line in lines), (width or 0) - 4)
     if lines_on():
         top, side, bottom = "╭" + "─" * (width + 2) + "╮", "│", \
             "╰" + "─" * (width + 2) + "╯"

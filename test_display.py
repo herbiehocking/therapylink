@@ -1,6 +1,7 @@
 """Tests for display.py (run with: python -m unittest)."""
 
 import io
+import os
 import unittest
 from datetime import date, timedelta
 from unittest.mock import patch
@@ -36,6 +37,9 @@ class DisplayTests(unittest.TestCase):
         self.assertEqual(display.heading("Menu"), "\n=== Menu ===")
         self.assertEqual(display.box(["a", "bcd"]),
                          "+-----+\n| a   |\n| bcd |\n+-----+")
+        self.assertEqual(display.banner("a", "b", 7),
+                         display.box(["a b"], width=7))
+        self.assertEqual(display.rule(5), "")
 
     def test_lines_need_a_terminal_that_can_print_them(self):
         with patch("sys.stdout", FakeTerminal("utf-8")):
@@ -56,6 +60,14 @@ class DisplayTests(unittest.TestCase):
             title = display.heading("Menu")
             self.assertIn("\x1b[1;36mMenu\x1b[0m", title)
             self.assertIn("────", title)
+            self.assertTrue(display.heading("Menu", 20).endswith(
+                "─" * 20 + "\x1b[0m"))
+            lines = display.banner("Hi", "there", 14).splitlines()
+            self.assertEqual(lines[0], "\x1b[36m╭────────────╮\x1b[0m")
+            self.assertIn("\x1b[1mHi\x1b[0m there  ", lines[1])
+            self.assertEqual(lines[2], "\x1b[36m╰────────────╯\x1b[0m")
+            self.assertIn("╭" + "─" * 28 + "╮",
+                          display.box(["hello"], width=30))
             box = display.box(["hello"])
             self.assertIn("╭───────╮", box)
             self.assertIn("╰───────╯", box)
@@ -70,6 +82,11 @@ class DisplayTests(unittest.TestCase):
             coloured = records.mood_chart(entries, today)
         self.assertIn("\x1b[32m######", coloured)
         self.assertEqual(re.sub(r"\x1b\[[0-9;]*m", "", coloured), plain)
+
+    def test_terminal_width_leaves_the_last_column_free(self):
+        with patch("shutil.get_terminal_size",
+                   return_value=os.terminal_size((100, 24))):
+            self.assertEqual(display.terminal_width(), 99)
 
 
 if __name__ == "__main__":
