@@ -8,6 +8,9 @@ Herbie Hocking
 
 Nathan McGrady
 
+The code (admin.py) has been written by the student author
+
+AI was used only in an assistive role during development, for purposes such as explaining concepts, suggesting approaches and debugging. The student author remained responsible for the final work.
 
 ---
 
