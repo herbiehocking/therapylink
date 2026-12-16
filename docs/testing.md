@@ -32,7 +32,7 @@ Run on Wed 16 Dec 2026 against `main` at `19e3e60` (the branch that added this c
 - **How:** each row's exact keypresses were sent to `main.py`, with a fresh copy of the app and its sample data for each section, on macOS with Python 3.14.10: 72 runs of the app, with no traceback or `Something went wrong`, and no `ERROR` in any `data/app.log`. Rows covered only by unit tests (A15, E6) were checked by running the named tests.
 - **Python 3.13** (the lab version): GitHub ran the unit tests, the walkthrough and the PEP 8 check on fresh Ubuntu and Windows machines for the same code, and all passed.
 - **One expected result was corrected** while running (M1): free slots today show `-`, but today's own appointments still show `R` or `C`, so the MHWP can see them.
-- **Still to check in step 8:** a clean-machine install (I1) and the mood colours on a Windows console.
+- **Not yet checked:** a clean-machine install (I1) and the mood colours on a Windows console.
 
 ## Login and logout
 
@@ -114,7 +114,7 @@ Run on Wed 16 Dec 2026 against `main` at `19e3e60` (the branch that added this c
 
 | ID | Requirement | Steps | Expected | Automated | Result |
 |---|---|---|---|---|---|
-| I1 | Runs on core Python 3.13 with no installs or setup | On a machine with only Python 3.13, unzip and run `python3 main.py` (`py main.py` on Windows) | The app starts and creates its sample data | GitHub runs everything on Ubuntu and Windows with Python 3.13 | Pass on GitHub's fresh Ubuntu and Windows machines (Python 3.13); a separate clean machine is checked in step 8 |
+| I1 | Runs on core Python 3.13 with no installs or setup | On a machine with only Python 3.13, unzip and run `python3 main.py` (`py main.py` on Windows) | The app starts and creates its sample data | GitHub runs everything on Ubuntu and Windows with Python 3.13 | Pass on GitHub's fresh Ubuntu and Windows machines (Python 3.13); a separate clean-machine install is not yet checked |
 | I2 | Usage help | `python3 main.py --help`; `python3 main.py --nonsense` | The usage text; `Unknown option: --nonsense` then the usage text | *--help shows the usage*, *an unknown option shows the help* | Pass |
 | I3 | Reset to the sample data | `python3 main.py --reset`, type `no`; then again, type `yes` | `Reset cancelled: nothing was changed.`; `All data has been reset to the sample data.` | *--reset restores the sample data* | Pass |
 | I4 | Works from any folder | From another folder, run `python3 <path>/main.py` | The same data is used; no `data` folder is created in the current folder | checked at the end of the walkthrough | Pass |
