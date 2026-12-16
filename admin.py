@@ -5,7 +5,18 @@ from datetime import date, timedelta
 from appointments import bookings_for, cancel_bookings_for, remove_appointments_for
 from records import remove_record_for
 
-def change_user_status(users):
+
+def is_admin(user):
+    """Return True if the logged-in user is the admin; otherwise say so and return False."""
+    if user.role != "admin":
+        print("Permission Denied: Admin Access Required")
+        return False
+    return True
+
+
+def change_user_status(admin_user, users):
+    if not is_admin(admin_user):
+        return
     
     #Excludes Admin
     eligible = [
@@ -41,7 +52,9 @@ def change_user_status(users):
     print(f"{user.full_name()} is now {status}.")
 
 
-def edit_user_details(users):
+def edit_user_details(admin_user, users):
+    if not is_admin(admin_user):
+        return
 
     #Yet again, excludes Admin
     eligible = [
@@ -71,7 +84,9 @@ def edit_user_details(users):
     edit_details(user, fields)
 
 
-def show_admin_summary(users):
+def show_admin_summary(admin_user, users):
+    if not is_admin(admin_user):
+        return
 
     #Split the users into patients and MHWPs
     patients = [user for user in users.values() if user.role == "patient"]
@@ -103,7 +118,9 @@ def show_admin_summary(users):
         print(f"  {mhwp.full_name()} ({mhwp.username}): {len(bookings)}")
 
 
-def delete_user(users):
+def delete_user(admin_user, users):
+    if not is_admin(admin_user):
+        return
 
     #Excludes Admin & catches misinputs
     eligible = [
@@ -151,7 +168,9 @@ def delete_user(users):
     print(f"{user.full_name()} was deleted.")
 
 
-def allocate_patient(users):
+def allocate_patient(admin_user, users):
+    if not is_admin(admin_user):
+        return
 
     #Split the users into patients and MHWPs
     patients = [user for user in users.values() if user.role == "patient"]

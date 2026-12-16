@@ -1,0 +1,58 @@
+"""Tests for admin.py (run with: python test_admin.py)."""
+
+import io
+import shutil
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+
+import admin
+import storage
+
+
+class AdminTests(unittest.TestCase):
+    def setUp(self):
+        """Point the shared storage at a temporary folder holding the sample data."""
+        self.tmp = tempfile.mkdtemp()
+        self.real_data_dir = storage.DATA_DIR
+        storage.DATA_DIR = self.tmp
+        for name, data in storage.sample_data().items():
+            storage.save(name, data)
+        self.users = storage.load_users()
+
+    def tearDown(self):
+        """Put the storage folder back and delete the temporary one."""
+        storage.DATA_DIR = self.real_data_dir
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def run_quietly(self, function, user):
+        """Call an admin function as the given user and return what it printed."""
+        output = io.StringIO()
+        with redirect_stdout(output):
+            function(user, self.users)
+        return output.getvalue()
+
+    def test_only_admin_passes_the_check(self):
+        with redirect_stdout(io.StringIO()):
+            self.assertTrue(admin.is_admin(self.users["admin"]))
+            self.assertFalse(admin.is_admin(self.users["patient1"]))
+            self.assertFalse(admin.is_admin(self.users["mhwp1"]))
+
+    def test_non_admins_are_refused_and_nothing_changes(self):
+        before = storage.load("users")
+        functions = (admin.allocate_patient, admin.edit_user_details, admin.delete_user,
+                     admin.change_user_status, admin.show_admin_summary)
+        for function in functions:
+            for username in ("patient1", "mhwp1"):
+                output = self.run_quietly(function, self.users[username])
+                self.assertEqual(output, "Permission Denied: Admin Access Required\n")
+        self.assertEqual(storage.load("users"), before)
+
+    def test_admin_can_see_the_summary(self):
+        output = self.run_quietly(admin.show_admin_summary, self.users["admin"])
+        self.assertIn("Patients: 6", output)
+        self.assertIn("MHWPs: 3", output)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)
