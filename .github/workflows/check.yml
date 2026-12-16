@@ -19,6 +19,12 @@ jobs:
         with:
           python-version: '3.13'
 
+      - name: Install the PEP 8 checker
+        run: python -m pip install pycodestyle==2.15.0
+
+      - name: PEP 8 style (pycodestyle)
+        run: python -m pycodestyle .
+
       - name: Every file compiles
         run: python -m compileall -q .
 

@@ -1,4 +1,5 @@
-"""User classes for TherapyLink: the admin, patients and mental health and wellbeing practitioners (MHWPs)."""
+"""User classes for TherapyLink: the admin, patients and mental health and
+wellbeing practitioners (MHWPs)."""
 
 
 class User:
@@ -6,7 +7,8 @@ class User:
 
     role = "user"
 
-    def __init__(self, username, password, first_name, last_name, email, disabled=False):
+    def __init__(self, username, password, first_name, last_name, email,
+                 disabled=False):
         """Store the details shared by every kind of user."""
         self.username = username
         self.password = password
@@ -37,23 +39,28 @@ class User:
 
     @classmethod
     def from_dict(cls, data):
-        """Build the right kind of user (Admin, Patient or MHWP) from a saved dictionary."""
+        """Build the right kind of user (Admin, Patient or MHWP) from a saved
+        dictionary."""
         role = data.get("role")
         if role not in USER_CLASSES:
-            raise ValueError(f"Unknown role for user {data.get('username')!r}: {role!r}")
+            raise ValueError(f"Unknown role for user "
+                             f"{data.get('username')!r}: {role!r}")
         try:
             return USER_CLASSES[role]._from_dict(data)
         except KeyError as e:
-            raise ValueError(f"User {data.get('username')!r} is missing the field {e}")
+            raise ValueError(f"User {data.get('username')!r} is missing the "
+                             f"field {e}")
 
     @classmethod
     def _from_dict(cls, data):
         """Build a user of this class from the shared fields."""
         return cls(data["username"], data["password"], data["first_name"],
-                   data["last_name"], data["email"], data.get("disabled", False))
+                   data["last_name"], data["email"],
+                   data.get("disabled", False))
 
     def __str__(self):
-        """Return the name, username and role, e.g. 'Amelia Hughes (patient1, patient)'."""
+        """Return the name, username and role, e.g. 'Amelia Hughes
+        (patient1, patient)'."""
         return f"{self.full_name()} ({self.username}, {self.role})"
 
 
@@ -76,13 +83,16 @@ class Patient(User):
 
     def __init__(self, username, password, first_name, last_name, email,
                  emergency_email, mhwp=None, disabled=False):
-        """Store the shared details plus the emergency contact and the allocated MHWP's username."""
-        super().__init__(username, password, first_name, last_name, email, disabled)
+        """Store the shared details plus the emergency contact and the
+        allocated MHWP's username."""
+        super().__init__(username, password, first_name, last_name, email,
+                         disabled)
         self.emergency_email = emergency_email
         self.mhwp = mhwp
 
     def to_dict(self):
-        """Return the patient as a dictionary, including the emergency contact and MHWP."""
+        """Return the patient as a dictionary, including the emergency contact
+        and MHWP."""
         data = super().to_dict()
         data["emergency_email"] = self.emergency_email
         data["mhwp"] = self.mhwp
@@ -91,10 +101,12 @@ class Patient(User):
     @classmethod
     def _from_dict(cls, data):
         """Build a patient from a saved dictionary."""
-        return cls(data["username"], data["password"], data["first_name"], data["last_name"],
-                   data["email"], data["emergency_email"], data.get("mhwp"),
+        return cls(data["username"], data["password"], data["first_name"],
+                   data["last_name"], data["email"], data["emergency_email"],
+                   data.get("mhwp"),
                    data.get("disabled", False))
 
 
-# Maps each saved role to its class; each role string is written only once, in its class
+# Maps each saved role to its class; each role string is written only once,
+# in its class
 USER_CLASSES = {cls.role: cls for cls in (Admin, MHWP, Patient)}

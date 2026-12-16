@@ -4,8 +4,8 @@ from datetime import date, datetime, timedelta
 import storage
 from validation import ValidationError, ask_menu
 
-# Bookable time slots
-SLOT_TIMES = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00"]
+# Bookable time slots (a tuple, so the list cannot be changed by accident)
+SLOT_TIMES = ("09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00")
 
 # Three booking states
 REQUESTED = "requested"
@@ -19,9 +19,10 @@ _DATE_IN = "%d/%m/%Y"  # User input format: 08/12/2026
 _DATE_OUT = "%Y-%m-%d"  # Storage format: 2026-12-08
 _TIMESTAMP = "%Y-%m-%dT%H:%M:%S"  # Email timestamp
 
-MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun",
-          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+# Month and day names for readable dates (tuples, as they never change)
+MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
+          "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
 # --------------------------------------------------------------------------- #
@@ -63,12 +64,16 @@ def _check_booking_date(d):
     tomorrow = today + timedelta(days=1)
     latest = today + timedelta(weeks=MAX_WEEKS_AHEAD)
 
+    # Reject dates before tomorrow
     if d < tomorrow:
-        raise ValidationError("That date is in the past; pick tomorrow or later.")  # Reject dates before tomorrow
+        raise ValidationError(
+            "That date is in the past; pick tomorrow or later.")
+    # Reject dates more than four weeks away
     if d > latest:
-        raise ValidationError("That date is more than four weeks away.")  # Reject dates more than four weeks away
-    if d.weekday() >= 5:  # 0-6
-        raise ValidationError("Appointments are Monday to Friday only.")  # Reject weekends
+        raise ValidationError("That date is more than four weeks away.")
+    # Reject weekends (weekday() is 0 to 6)
+    if d.weekday() >= 5:
+        raise ValidationError("Appointments are Monday to Friday only.")
 
 
 # Convert user input into a date
@@ -105,7 +110,8 @@ def ask_date(prompt="Date (DD/MM/YYYY, 0 to go back): "):
 
 
 def parse_booking_time(text):
-    """Turn a typed time such as '9:00' or '09:00' into a slot from SLOT_TIMES, or raise ValidationError."""
+    """Turn a typed time such as '9:00' or '09:00' into a slot from
+    SLOT_TIMES, or raise ValidationError."""
     message = "Pick a slot from " + ", ".join(SLOT_TIMES) + "."
     try:
         slot = datetime.strptime(text.strip(), "%H:%M").strftime("%H:%M")
@@ -137,7 +143,8 @@ def format_date(date_str):
 
 
 def format_timestamp(timestamp):
-    """``YYYY-MM-DDTHH:MM:SS`` -> ``Tue 15 Dec 2026, 18:31``, in the same style as format_date."""
+    """``YYYY-MM-DDTHH:MM:SS`` -> ``Tue 15 Dec 2026, 18:31``, in the same
+    style as format_date."""
     moment = datetime.strptime(timestamp, _TIMESTAMP)
     return f"{format_date(moment.date().isoformat())}, {moment:%H:%M}"
 
@@ -155,8 +162,10 @@ def _find_booking(bookings, booking_id):
 
 
 def _is_upcoming(booking):
-    """True if the appointment has not started yet; past ones can no longer be confirmed or cancelled."""
-    start = datetime.strptime(f"{booking['date']} {booking['time']}", f"{_DATE_OUT} %H:%M")
+    """True if the appointment has not started yet; past ones can no longer
+    be confirmed or cancelled."""
+    start = datetime.strptime(f"{booking['date']} {booking['time']}",
+                              f"{_DATE_OUT} %H:%M")
     return start > datetime.now()
 
 
@@ -164,7 +173,8 @@ def _is_upcoming(booking):
 def request_booking(patient, mhwp, date_str, time_str):
     _parse_stored_date(date_str)  # Validate the date format
     if time_str not in SLOT_TIMES:  # Validate the time slot
-        raise ValidationError("Pick a slot from " + ", ".join(SLOT_TIMES) + ".")
+        raise ValidationError(
+            "Pick a slot from " + ", ".join(SLOT_TIMES) + ".")
 
     bookings = load_bookings()  # Load existing bookings
     for b in bookings:  # Reject if an active booking already exists
@@ -172,8 +182,8 @@ def request_booking(patient, mhwp, date_str, time_str):
                 and b["time"] == time_str
                 and b["status"] in (REQUESTED, CONFIRMED)):
             raise ValidationError(
-                f"{storage.name_of(mhwp)} already has a {b['status']} appointment at "
-                f"{format_date(date_str)} {time_str}."
+                f"{storage.name_of(mhwp)} already has a {b['status']} "
+                f"appointment at {format_date(date_str)} {time_str}."
             )
 
     booking = {
@@ -234,9 +244,9 @@ def cancel_booking(booking_id, by, reason=""):
     # Send email
     _email_both(b, "Appointment cancelled",
                 lambda other, bk: (
-                        f"Your appointment with {storage.name_of(other)} on "
-                        f"{format_date(bk['date'])} at {bk['time']} was cancelled"
-                        + (f" ({reason})." if reason else ".")
+                    f"Your appointment with {storage.name_of(other)} on "
+                    f"{format_date(bk['date'])} at {bk['time']} was cancelled"
+                    + (f" ({reason})." if reason else ".")
                 ))
     return b
 
@@ -277,7 +287,8 @@ def emails_for(username):
 def _email_both(booking, subject, body_for):
 
     for recipient in (booking["patient"], booking["mhwp"]):
-        other = booking["mhwp"] if recipient == booking["patient"] else booking["patient"]
+        other = (booking["mhwp"] if recipient == booking["patient"]
+                 else booking["patient"])
         send_email(recipient, subject, body_for(other, booking))
 
 
@@ -329,9 +340,10 @@ def cancel_bookings_for(username, reason=""):
     for b in cancelled:
         _email_both(b, "Appointment cancelled",
                     lambda other, bk: (
-                            f"Your appointment with {storage.name_of(other)} on "
-                            f"{format_date(bk['date'])} at {bk['time']} was cancelled"
-                            + (f" ({reason})." if reason else ".")
+                        f"Your appointment with {storage.name_of(other)} on "
+                        f"{format_date(bk['date'])} at {bk['time']} "
+                        "was cancelled"
+                        + (f" ({reason})." if reason else ".")
                     ))
     return cancelled
 
@@ -360,13 +372,17 @@ def _weekdays(start, end):
 
 
 def calendar_text(username):
-    """A grid of an MHWP's slots from today to the last bookable day: . free, R requested, C confirmed, - unavailable."""
+    """A grid of an MHWP's slots from today to the last bookable day: . free,
+    R requested, C confirmed, - unavailable."""
     today = date.today()
     first_bookable = today + timedelta(days=1)
-    taken = {}  # (date, time) -> "R" or "C", built once instead of searching every booking for every slot
+    # (date, time) -> "R" or "C", built once instead of searching every
+    # booking for every slot
+    taken = {}
     for b in bookings_for(username):
         if b["status"] in (REQUESTED, CONFIRMED):
-            taken[(b["date"], b["time"])] = "R" if b["status"] == REQUESTED else "C"
+            taken[(b["date"], b["time"])] = (
+                "R" if b["status"] == REQUESTED else "C")
 
     lines = ["Key: . free   R requested   C confirmed   - unavailable", "",
              "            " + "  ".join(slot[:2] for slot in SLOT_TIMES)]
@@ -379,7 +395,8 @@ def calendar_text(username):
             if mark is None:
                 mark = "." if day >= first_bookable else "-"
             cells.append(mark)
-        lines.append(f"{DAYS[day.weekday()]} {day.day:02d} {MONTHS[day.month - 1]}  " + "   ".join(cells))
+        lines.append(f"{DAYS[day.weekday()]} {day.day:02d} "
+                     f"{MONTHS[day.month - 1]}  " + "   ".join(cells))
     return "\n".join(lines)
 
 
@@ -425,8 +442,10 @@ def inbox_menu(username):
         if not emails:
             print("\nYour inbox is empty.")
             return
-        labels = [f"{'*' if not e['read'] else ' '} {e['subject']}  ({format_timestamp(e['timestamp'])})" for e in emails]
-        choice = ask_menu(labels, title="Inbox (* unread): choose an email to read")
+        labels = [f"{'*' if not e['read'] else ' '} {e['subject']}  "
+                  f"({format_timestamp(e['timestamp'])})" for e in emails]
+        choice = ask_menu(labels,
+                          title="Inbox (* unread): choose an email to read")
         if choice == 0:
             return
         e = emails[choice - 1]
@@ -439,7 +458,8 @@ def inbox_menu(username):
 def patient_appointments_menu(username):
     """Patient menu: book, view & cancel, inbox."""
     while True:
-        choice = ask_menu(["Book an appointment", "My appointments", "Inbox"], title="Appointments")
+        choice = ask_menu(["Book an appointment", "My appointments", "Inbox"],
+                          title="Appointments")
         if choice == 0:
             return
         if choice == 1:
@@ -448,7 +468,8 @@ def patient_appointments_menu(username):
             except ValidationError as exc:
                 print(exc)
                 continue
-            print(f"\nYour MHWP's calendar for the next {MAX_WEEKS_AHEAD} weeks:")
+            print(f"\nYour MHWP's calendar for the next {MAX_WEEKS_AHEAD} "
+                  f"weeks:")
             print(calendar_text(mhwp))
             d = ask_date()
             if d is None:
@@ -469,9 +490,11 @@ def patient_appointments_menu(username):
             if not active:
                 print("\nYou have no upcoming appointments.")
                 continue
-            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with {storage.name_of(b['mhwp'])} ({b['status']})"
+            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with "
+                      f"{storage.name_of(b['mhwp'])} ({b['status']})"
                       for b in active]
-            pick = ask_menu(labels, title="Your appointments: choose one to cancel")
+            pick = ask_menu(labels,
+                            title="Your appointments: choose one to cancel")
             if pick == 0:
                 continue
             b = active[pick - 1]
@@ -489,7 +512,8 @@ def patient_appointments_menu(username):
 def mhwp_appointments_menu(username):
     """MHWP menu: calendar, requests, confirmed, inbox."""
     while True:
-        choice = ask_menu(["My calendar", "Appointment requests", "Confirmed appointments", "Inbox"],
+        choice = ask_menu(["My calendar", "Appointment requests",
+                           "Confirmed appointments", "Inbox"],
                           title="Appointments")
         if choice == 0:
             return
@@ -498,16 +522,19 @@ def mhwp_appointments_menu(username):
             print(calendar_text(username))
 
         elif choice == 2:
-            requests = bookings_for(username, status=REQUESTED, upcoming_only=True)
+            requests = bookings_for(username, status=REQUESTED,
+                                    upcoming_only=True)
             if not requests:
                 print("\nNo appointment requests.")
                 continue
-            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with {storage.name_of(b['patient'])}" for b in requests]
+            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with "
+                      f"{storage.name_of(b['patient'])}" for b in requests]
             pick = ask_menu(labels, title="Appointment requests: choose one")
             if pick == 0:
                 continue
             b = requests[pick - 1]
-            answer = ask_menu(["Confirm", "Cancel the request"], title=labels[pick - 1])
+            answer = ask_menu(["Confirm", "Cancel the request"],
+                              title=labels[pick - 1])
             try:
                 if answer == 1:
                     confirm_booking(b["id"], username)
@@ -519,12 +546,15 @@ def mhwp_appointments_menu(username):
                 print(exc)
 
         elif choice == 3:
-            confirmed = bookings_for(username, status=CONFIRMED, upcoming_only=True)
+            confirmed = bookings_for(username, status=CONFIRMED,
+                                     upcoming_only=True)
             if not confirmed:
                 print("\nNo confirmed appointments.")
                 continue
-            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with {storage.name_of(b['patient'])}" for b in confirmed]
-            pick = ask_menu(labels, title="Confirmed appointments: choose one to cancel")
+            labels = [f"#{b['id']} {format_date(b['date'])} {b['time']} with "
+                      f"{storage.name_of(b['patient'])}" for b in confirmed]
+            pick = ask_menu(
+                labels, title="Confirmed appointments: choose one to cancel")
             if pick == 0:
                 continue
             b = confirmed[pick - 1]
@@ -559,7 +589,8 @@ def demo():
         return
 
     booking = request_booking("patient1", "mhwp1", d, t)  # Book
-    print(f"\nRequested appointment #{booking['id']} on {format_date(d)} at {t}.\n")
+    print(f"\nRequested appointment #{booking['id']} on {format_date(d)} "
+          f"at {t}.\n")
 
     confirm_booking(booking["id"], "mhwp1")  # Simulate the MHWP accepting
     print("mhwp1 confirmed the appointment.\n")
