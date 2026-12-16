@@ -2,9 +2,14 @@ Generative AI disclaimer
 
 TherapyLink, COMP0066 Group 02
 
-main.py, users.py, storage.py, display.py, screening.py, alerts.py and the test files
+main.py, users.py, storage.py, display.py, screening.py, alerts.py and the test
+files
 
-AI (Claude Code, Anthropic, https://claude.ai) was used in an assistive role during development, for purposes such as writing code snippets to the student author's instructions, explaining concepts, suggesting approaches, code review and debugging. The student author directed, reviewed and tested all of the work and remained responsible for the final work.
+AI (Claude Code, Anthropic, https://claude.ai) was used in an assistive role
+during development, for purposes such as writing code snippets to the student
+author's instructions, explaining concepts, suggesting approaches, code review
+and debugging. The student author directed, reviewed and tested all of the work
+and remained responsible for the final work.
 
 ---
 
@@ -12,34 +17,65 @@ admin.py
 
 The code (admin.py) has been written by the student author
 
-AI was used only in an assistive role during development, for purposes such as explaining concepts, suggesting approaches and debugging. The student author remained responsible for the final work.
+AI was used only in an assistive role during development, for purposes such as
+explaining concepts, suggesting approaches and debugging. The student author
+remained responsible for the final work.
 
 ---
 
 validation.py, wellbeing.py
 
-The majority of this code was written by the student author. ChatGPT (GPT-6.2, OpenAI, https://chatgpt.com/) was used primarily for guidance, hints, explanations of Python concepts, code review and debugging, as well as suggestions for individual code snippets during development.
+The majority of this code was written by the student author. ChatGPT (GPT-6.2,
+OpenAI, https://chatgpt.com/) was used primarily for guidance, hints,
+explanations of Python concepts, code review and debugging, as well as
+suggestions for individual code snippets during development.
 
-This acknowledgement was drafted by ChatGPT based on its conversations with the student author during the development of this project.
+This acknowledgement was drafted by ChatGPT based on its conversations with the
+student author during the development of this project.
 
-(Moved here from the top of validation.py and wellbeing.py, where it covered those two files.)
+(Moved here from the top of validation.py and wellbeing.py, where it covered
+those two files.)
 
 ---
 
 appointments.py
 
-The first version of this module and its tests (booking data and rules, date and time checks, bookings_for, send_email, cancel_bookings_for, remove_appointments_for, the calendar text and 18 unit tests) was written by the student author. Claude (Claude Opus models, Anthropic, https://claude.ai) was used for planning, code review and debugging, as follows:
+The first version of this module and its tests (booking data and rules, date
+and time checks, bookings_for, send_email, cancel_bookings_for,
+remove_appointments_for, the calendar text and 18 unit tests) was written by
+the student author. Claude (Claude Opus models, Anthropic, https://claude.ai)
+was used for planning, code review and debugging, as follows:
 
-- Planning: explaining the coursework brief and the group's plan and architecture documents, and turning the student's issues (#10-#13) into a task list.
-- Code review and debugging: Claude reviewed the student's first version and found three bugs, giving the exact line changes, which the student made: the calendar treated cancelled bookings as taken; booking and email ids could be reused after records were deleted (fixed with a saved id counter in _next_id); and a badly formatted stored date raised the wrong error.
-- Guidance on new features: Claude described what was still missing (check_can_book, the patient, MHWP and inbox menus, mark_read, unread emails first) and showed example code. The student wrote these parts in their own version; about a quarter of the lines in those functions match Claude's example. Overall, roughly 5-10% of the code lines in the student's final version of appointments.py and test_appointments.py came from code Claude supplied.
+- Planning: explaining the coursework brief and the group's plan and
+  architecture documents, and turning the student's issues (#10-#13) into a
+  task list.
+- Code review and debugging: Claude reviewed the student's first version and
+  found three bugs, giving the exact line changes, which the student made: the
+  calendar treated cancelled bookings as taken; booking and email ids could be
+  reused after records were deleted (fixed with a saved id counter in
+  _next_id); and a badly formatted stored date raised the wrong error.
+- Guidance on new features: Claude described what was still missing
+  (check_can_book, the patient, MHWP and inbox menus, mark_read, unread emails
+  first) and showed example code. The student wrote these parts in their own
+  version; about a quarter of the lines in those functions match Claude's
+  example. Overall, roughly 5-10% of the code lines in the student's final
+  version of appointments.py and test_appointments.py came from code Claude
+  supplied.
 
-After this, another group member edited the merged file during integration (shared storage and ValidationError, menu helper, display formats, PEP 8 and other fixes). Those changes are not part of this acknowledgement.
+After this, another group member edited the merged file during integration
+(shared storage and ValidationError, menu helper, display formats, PEP 8 and
+other fixes). Those changes are not part of this acknowledgement.
 
-This acknowledgement was drafted by Claude from its conversations with the student and checked against the code in the repository.
+This acknowledgement was drafted by Claude from its conversations with the
+student and checked against the code in the repository.
 
 ---
 
 records.py
 
-Most of this code in the file was written by the student author. Claude (Claude Sonnet 5.5, Anthropic, https://claude.ai) was used as a support tutor: for guidance, explanations of Python concepts, code review and debugging. It also supplied some code snippets. This acknowledgement was drafted by Claude based on its conversation with the student author during the development of this project.
+Most of this code in the file was written by the student author. Claude (Claude
+Sonnet 5.5, Anthropic, https://claude.ai) was used as a support tutor: for
+guidance, explanations of Python concepts, code review and debugging. It also
+supplied some code snippets. This acknowledgement was drafted by Claude based
+on its conversation with the student author during the development of this
+project.
