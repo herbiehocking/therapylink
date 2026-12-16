@@ -1,8 +1,10 @@
 Generative AI disclaimer
+
 TherapyLink, COMP0066 Group 02
 
-main.py, users.py, storage.py
+main.py, users.py, storage.py, display.py, screening.py, alerts.py and the test files
 
+AI (Claude Code, Anthropic, https://claude.ai) was used in an assistive role during development, for purposes such as writing code snippets to the student author's instructions, explaining concepts, suggesting approaches, code review and debugging. The student author directed, reviewed and tested all of the work and remained responsible for the final work.
 
 ---
 
