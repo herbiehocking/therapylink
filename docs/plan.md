@@ -2,6 +2,8 @@
 
 **Deadline: Wednesday 16 December**
 
+*This is the plan from the start of the project. [`architecture.md`](architecture.md) describes what was built and [`testing.md`](testing.md) how it was tested.
+
 We build the required features first. Extra features only start once every core feature is merged and tested.
 
 ## Decisions
@@ -87,6 +89,11 @@ Letters refer to the brief.
 | 14 Dec | Unzip and run on a clean Mac and Windows machine; record the video |
 | 15 Dec | Submit `group02.zip`; everyone submits IPAC |
 | 16 Dec | Deadline |
+
+## Submission
+
+- One `group02.zip` (50MB max) on Moodle, containing every `.py` file and a 5 to 7 minute `.mp4`: part 1 installs the app, part 2 demonstrates every feature (not the code).
+- Each member submits their own IPAC form on Moodle. Late IPAC forms are penalised.
 
 ## Roles
 
