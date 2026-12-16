@@ -2,6 +2,7 @@ import webbrowser
 from storage import load, save
 from datetime import date, datetime
 from validation import ask_name, ask_email, ask_text, ask_menu, ask_mood
+from alerts import LOW_MOOD_DAYS, low_mood_streak, raise_alert, who_was_told
 from appointments import format_timestamp
 
 # The built-in catalogue of exercises (a tuple, so it cannot be changed by
@@ -126,6 +127,15 @@ def record_mood(user):
         moods.append(new_mood)
         save("moods", moods)
         print("Your mood has been saved.")
+        mine = [mood for mood in moods if mood["patient"] == user.username]
+        if low_mood_streak(mine, date.today()):
+            alert = raise_alert(user.username, f"very low mood for "
+                                f"{LOW_MOOD_DAYS} days in a row")
+            if alert:
+                print("Your mood has been very low for a few days. "
+                      + who_was_told(alert)
+                      + " If you need help now, call NHS 111 or Samaritans "
+                      "on 116 123.")
 
 
 def write_journal(user):

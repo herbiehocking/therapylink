@@ -119,7 +119,14 @@ def main():
         "0", "0", "0"],
         ["Your GAD-7 score is 7 out of 21: Mild.", "not a diagnosis",
          "Your PHQ-9 score is 1 out of 27: Minimal.", "Samaritans",
+         "your MHWP and your emergency contact have been told",
          "Your questionnaire results, oldest first:"])
+
+    run("a third very low mood in a row alerts the MHWP", [
+        "1", "patient2", "", "2", "1", "rough day", "0",
+        "1", "mhwp1", "", "2", "4", "0", "0", "0", "0"],
+        ["Your mood has been very low for a few days.",
+         "your MHWP has been told", "Wellbeing alert: Oliver Bennett"])
 
     run("admin: summary, allocate, disable, edit, delete", [
         "1", "admin", "",

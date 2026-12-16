@@ -35,17 +35,20 @@ def raise_alert(username, reason, urgent=False):
 
     The patient's MHWP is told, or the admin if the patient has no enabled
     MHWP. An urgent alert also emails the patient's emergency contact. The
-    same reason is only raised once a day per patient. Return the new
-    alert, or None if it was already raised today.
+    same reason is only raised once a day per patient: a repeat returns
+    today's alert without emailing again. Return None for an unknown
+    patient.
     """
     alerts = storage.load("alerts")
     today = date.today().isoformat()
     for alert in alerts:
         if (alert["patient"] == username and alert["reason"] == reason
                 and alert["timestamp"].startswith(today)):
-            return None
+            return alert
     users = storage.load_users()
-    patient = users[username]
+    patient = users.get(username)
+    if patient is None:
+        return None
     mhwp = users.get(patient.mhwp) if patient.mhwp else None
     recipient = mhwp.username if mhwp and not mhwp.disabled else "admin"
     alert = {"id": _next_alert_id(alerts), "patient": username,
@@ -70,6 +73,17 @@ def raise_alert(username, reason, urgent=False):
     logging.warning("Wellbeing alert for %s sent to %s: %s", username,
                     recipient, reason)
     return alert
+
+
+def who_was_told(alert):
+    """Return the sentence telling the patient who an alert went to."""
+    told = ("your MHWP" if alert["sent_to"] != "admin"
+            else "the TherapyLink admin")
+    verb = "has"
+    if alert["urgent"]:
+        told += " and your emergency contact"
+        verb = "have"
+    return f"So that you get support, {told} {verb} been told."
 
 
 def alerts_for(usernames, include_reviewed=False):

@@ -10,6 +10,7 @@ them. They screen for symptoms; they do not give a diagnosis.
 from datetime import date, datetime
 
 import storage
+from alerts import raise_alert, who_was_told
 from appointments import format_timestamp
 from validation import ValidationError, ask_menu
 
@@ -67,8 +68,7 @@ CRISIS_SUPPORT = (
     "If you are thinking about harming yourself, please get support now:\n"
     "  - In an emergency, or if you are in danger, call 999.\n"
     "  - For urgent help, call NHS 111 and choose the mental health option.\n"
-    "  - Samaritans are there day or night: call 116 123 (free).\n"
-    "Your MHWP will also see your answers."
+    "  - Samaritans are there day or night: call 116 123 (free)."
 )
 
 NOT_A_DIAGNOSIS = ("This is a screening questionnaire, not a diagnosis. Your "
@@ -215,8 +215,17 @@ def take_questionnaire(user, code):
     print(f"\nYour {code} score is {total} out of {highest_score(code)}: "
           f"{severity(code, total)}.")
     print(NOT_A_DIAGNOSIS)
+    band = severity(code, total)
+    alert = None
     if needs_crisis_support(code, answers):
         print("\n" + CRISIS_SUPPORT)
+        alert = raise_alert(user.username, "answered PHQ-9 question 9 "
+                            "(thoughts of self-harm)", urgent=True)
+    elif band == "Severe":
+        alert = raise_alert(user.username, f"severe {code} score ({total} "
+                            f"out of {highest_score(code)})")
+    if alert:
+        print(who_was_told(alert))
 
 
 def view_results(user):

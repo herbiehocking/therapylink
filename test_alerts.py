@@ -1,13 +1,17 @@
 """Tests for alerts.py (run with: python -m unittest)."""
 
+import io
 import shutil
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from datetime import date, timedelta
+from unittest.mock import patch
 
 import alerts
 import appointments
 import storage
+import wellbeing
 
 
 def days_ago(days):
@@ -74,10 +78,33 @@ class AlertTests(unittest.TestCase):
                          "admin")
 
     def test_same_reason_only_once_a_day(self):
-        self.assertIsNotNone(alerts.raise_alert("patient1", "x"))
-        self.assertIsNone(alerts.raise_alert("patient1", "x"))
-        self.assertIsNotNone(alerts.raise_alert("patient1", "y"))
+        first = alerts.raise_alert("patient1", "x")
+        self.assertEqual(alerts.raise_alert("patient1", "x")["id"],
+                         first["id"])
+        alerts.raise_alert("patient1", "y")
         self.assertEqual(len(self.emails_to("mhwp1")), 2)
+        self.assertIsNone(alerts.raise_alert("nobody", "x"))
+
+    def test_who_was_told(self):
+        self.assertEqual(alerts.who_was_told(
+            {"sent_to": "mhwp1", "urgent": True}),
+            "So that you get support, your MHWP and your emergency contact "
+            "have been told.")
+        self.assertIn("the TherapyLink admin has been told",
+                      alerts.who_was_told({"sent_to": "admin",
+                                           "urgent": False}))
+
+    def test_three_very_low_moods_alert_the_mhwp(self):
+        storage.save("moods", [
+            {"patient": "patient1", "date": days_ago(n), "score": 2,
+             "comment": ""} for n in (1, 2)])
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=["1", "rough day"]), \
+                redirect_stdout(output):
+            wellbeing.record_mood(storage.load_users()["patient1"])
+        self.assertIn("your MHWP has been told", output.getvalue())
+        self.assertEqual(self.emails_to("mhwp1"),
+                         ["Wellbeing alert: Amelia Hughes"])
 
     def test_review_and_remove(self):
         first = alerts.raise_alert("patient1", "x")
