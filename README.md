@@ -26,8 +26,9 @@ The first run creates realistic sample data in a `data/` folder next to `main.py
 1. GitHub issues are assigned to each member: check the Issues tab for your name.
 2. Pull `main`, then make a branch for the issue: e.g. `git switch -c 7-mood-tracker`.
 3. Commit small and often.
-4. Open a pull request with `Closes #7` in the description. Someone else tests it before it is merged.
-5. Never commit directly to `main`.
+4. Before opening a pull request, run the checks: `python3 -m unittest discover`, `python3 tests/smoke_test.py` and `python3 -m pycodestyle .` (PEP 8; install it once with `python3 -m pip install pycodestyle`). GitHub runs all three on every pull request.
+5. Open a pull request with `Closes #7` in the description. Someone else tests it before it is merged.
+6. Never commit directly to `main`.
 
 ## Submission
 
