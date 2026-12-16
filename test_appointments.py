@@ -78,6 +78,15 @@ class AppointmentTests(unittest.TestCase):
     def test_format_timestamp(self):
         self.assertEqual(appointments.format_timestamp("2026-12-15T18:31:10"), "Tue 15 Dec 2026, 18:31")
 
+    def test_time_without_leading_zero_accepted(self):
+        self.assertEqual(appointments.parse_booking_time("9:00"), "09:00")
+        self.assertEqual(appointments.parse_booking_time(" 14:00 "), "14:00")
+
+    def test_time_off_the_slots_rejected(self):
+        for text in ("16:00", "9:30", "nine", "25:00", ""):
+            with self.assertRaises(appointments.ValidationError):
+                appointments.parse_booking_time(text)
+
     def test_bad_time_rejected(self):
         with self.assertRaises(appointments.ValidationError):
             appointments.request_booking("patient1", "mhwp1", self.valid_date(), "17:00")

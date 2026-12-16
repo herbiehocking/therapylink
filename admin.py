@@ -5,7 +5,18 @@ from datetime import date, timedelta
 from appointments import bookings_for, cancel_bookings_for, remove_appointments_for
 from records import remove_record_for
 
-def change_user_status(users):
+
+def is_admin(user):
+    """Return True if the logged-in user is the admin; otherwise say so and return False."""
+    if user.role != "admin":
+        print("Permission Denied: Admin Access Required")
+        return False
+    return True
+
+
+def change_user_status(admin_user, users):
+    if not is_admin(admin_user):
+        return
     
     #Excludes Admin
     eligible = [
@@ -13,9 +24,9 @@ def change_user_status(users):
         if user.role in {"patient", "mhwp"}
     ]
     
-    #Works as a catch for misinputs
+    #Nothing to show if every patient and MHWP has been deleted
     if not eligible:
-        print("There are no patients or MHWPs of that name.")
+        print("There are no patients or MHWPs to disable or enable.")
         return
     
     #Swaps the status of the user from enabled to disabled and vice versa
@@ -41,7 +52,9 @@ def change_user_status(users):
     print(f"{user.full_name()} is now {status}.")
 
 
-def edit_user_details(users):
+def edit_user_details(admin_user, users):
+    if not is_admin(admin_user):
+        return
 
     #Yet again, excludes Admin
     eligible = [
@@ -50,7 +63,7 @@ def edit_user_details(users):
     ]
 
     if not eligible:
-        print("There are no patients or MHWPs of that name to edit.")
+        print("There are no patients or MHWPs to edit.")
         return
 
     #choose who to edit
@@ -71,7 +84,9 @@ def edit_user_details(users):
     edit_details(user, fields)
 
 
-def show_admin_summary(users):
+def show_admin_summary(admin_user, users):
+    if not is_admin(admin_user):
+        return
 
     #Split the users into patients and MHWPs
     patients = [user for user in users.values() if user.role == "patient"]
@@ -103,16 +118,18 @@ def show_admin_summary(users):
         print(f"  {mhwp.full_name()} ({mhwp.username}): {len(bookings)}")
 
 
-def delete_user(users):
+def delete_user(admin_user, users):
+    if not is_admin(admin_user):
+        return
 
-    #Excludes Admin & catches misinputs
+    #Excludes Admin; nothing to show if every patient and MHWP has been deleted
     eligible = [
         user for user in users.values()
         if user.role in {"patient", "mhwp"}
     ]
 
     if not eligible:
-        print("There are no patients or MHWPs of that name to delete.")
+        print("There are no patients or MHWPs to delete.")
         return
 
     choice = ask_menu([
@@ -151,17 +168,20 @@ def delete_user(users):
     print(f"{user.full_name()} was deleted.")
 
 
-def allocate_patient(users):
+def allocate_patient(admin_user, users):
+    if not is_admin(admin_user):
+        return
 
     #Split the users into patients and MHWPs
     patients = [user for user in users.values() if user.role == "patient"]
-    mhwps = [user for user in users.values() if user.role == "mhwp"]
+    #Only enabled MHWPs are offered, as a disabled MHWP cannot log in or take bookings
+    mhwps = [user for user in users.values() if user.role == "mhwp" and not user.disabled]
 
     if not patients:
         print("There are no patients to allocate.")
         return
     if not mhwps:
-        print("There are no MHWPs to allocate patients to.")
+        print("There are no enabled MHWPs to allocate patients to.")
         return
 
     #Gives list of patients and MHWPs to choose from, and allocates the patient to the chosen MHWP
@@ -182,7 +202,7 @@ def allocate_patient(users):
     new_mhwp = mhwps[mhwp_choice - 1]
 
     if patient.mhwp == new_mhwp.username:
-        print(f"{patient.full_name()} is allocated to {new_mhwp.full_name()}.")
+        print(f"{patient.full_name()} is already allocated to {new_mhwp.full_name()}.")
         return
 
 

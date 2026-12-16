@@ -104,6 +104,18 @@ def ask_date(prompt="Date (DD/MM/YYYY, 0 to go back): "):
             print(exc)
 
 
+def parse_booking_time(text):
+    """Turn a typed time such as '9:00' or '09:00' into a slot from SLOT_TIMES, or raise ValidationError."""
+    message = "Pick a slot from " + ", ".join(SLOT_TIMES) + "."
+    try:
+        slot = datetime.strptime(text.strip(), "%H:%M").strftime("%H:%M")
+    except ValueError:
+        raise ValidationError(message)
+    if slot not in SLOT_TIMES:
+        raise ValidationError(message)
+    return slot
+
+
 # Ask the user for a time slot
 def ask_time(prompt="Time (HH:MM, 0 to go back): "):
     """Keep asking until the time is one of SLOT_TIMES; or None for 0."""
@@ -111,9 +123,10 @@ def ask_time(prompt="Time (HH:MM, 0 to go back): "):
         raw = input(prompt).strip()
         if raw == "0":
             return None
-        if raw in SLOT_TIMES:
-            return raw
-        print("Pick a slot from " + ", ".join(SLOT_TIMES) + ".")
+        try:
+            return parse_booking_time(raw)
+        except ValidationError as exc:
+            print(exc)
 
 
 # Format a date for display

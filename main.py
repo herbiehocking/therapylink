@@ -56,11 +56,11 @@ def menu_options(user):
     """Return this user's menu options as (label, function) pairs; each role's features are added here."""
     if user.role == "admin":
         return [
-            ("Allocate a patient to an MHWP", lambda: admin.allocate_patient(storage.load_users())),
-            ("Edit a user's details", lambda: admin.edit_user_details(storage.load_users())),
-            ("Delete a user", lambda: admin.delete_user(storage.load_users())),
-            ("Disable or enable a user", lambda: admin.change_user_status(storage.load_users())),
-            ("Summary", lambda: admin.show_admin_summary(storage.load_users())),
+            ("Allocate a patient to an MHWP", lambda: admin.allocate_patient(user, storage.load_users())),
+            ("Edit a user's details", lambda: admin.edit_user_details(user, storage.load_users())),
+            ("Delete a user", lambda: admin.delete_user(user, storage.load_users())),
+            ("Disable or enable a user", lambda: admin.change_user_status(user, storage.load_users())),
+            ("Summary", lambda: admin.show_admin_summary(user, storage.load_users())),
         ]
     if user.role == "mhwp":
         return [
