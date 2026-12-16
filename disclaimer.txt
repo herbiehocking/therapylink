@@ -24,8 +24,17 @@ This acknowledgement was drafted by ChatGPT based on its conversations with the 
 
 ---
 
-Yuhan Pan
+appointments.py
 
+The first version of this module and its tests (booking data and rules, date and time checks, bookings_for, send_email, cancel_bookings_for, remove_appointments_for, the calendar text and 18 unit tests) was written by the student author. Claude (Claude Opus models, Anthropic, https://claude.ai) was used for planning, code review and debugging, as follows:
+
+- Planning: explaining the coursework brief and the group's plan and architecture documents, and turning the student's issues (#10-#13) into a task list.
+- Code review and debugging: Claude reviewed the student's first version and found three bugs, giving the exact line changes, which the student made: the calendar treated cancelled bookings as taken; booking and email ids could be reused after records were deleted (fixed with a saved id counter in _next_id); and a badly formatted stored date raised the wrong error.
+- Guidance on new features: Claude described what was still missing (check_can_book, the patient, MHWP and inbox menus, mark_read, unread emails first) and showed example code. The student wrote these parts in their own version; about a quarter of the lines in those functions match Claude's example. Overall, roughly 5-10% of the code lines in the student's final version of appointments.py and test_appointments.py came from code Claude supplied.
+
+After this, another group member edited the merged file during integration (shared storage and ValidationError, menu helper, display formats, PEP 8 and other fixes). Those changes are not part of this acknowledgement.
+
+This acknowledgement was drafted by Claude from its conversations with the student and checked against the code in the repository.
 
 ---
 
