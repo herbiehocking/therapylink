@@ -3,6 +3,7 @@ from validation import ask_menu, ask_text, MOODS
 from storage import load, save, name_of
 from appointments import bookings_for, format_date, format_timestamp
 import alerts
+from display import MOOD_STYLES, box, style
 import screening
 
 
@@ -122,8 +123,9 @@ def mood_chart(entries, today):
             lines.append(f'  {label}  {"":6}  -  no entry')
         else:
             recorded.append((score, day))
-            lines.append(f'  {label}  {mood_bar(score):6}  {score}  '
-                         f'{MOODS[score]}')
+            # pad the bar before colouring it, so the columns line up
+            bar = style(f'{mood_bar(score):6}', MOOD_STYLES[score])
+            lines.append(f'  {label}  {bar}  {score}  {MOODS[score]}')
     if recorded:
         average = sum(score for score, day in recorded) / len(recorded)
         lowest, lowest_day = min(recorded, key=lambda pair: pair[0])
@@ -183,11 +185,11 @@ def dashboard(mhwp_user, users):
     print(f'\n=== Dashboard: {len(patients)} patient(s) ===')
     pending = alerts.alerts_for(patients)
     if pending:
-        print(f'Wellbeing alerts not yet reviewed ({len(pending)}), '
-              f'newest first; use Review alerts to clear them:')
-        for alert in pending:
-            print('  ' + alerts.describe(alert))
-        print()
+        urgent = any(alert['urgent'] for alert in pending)
+        print(box([f'Wellbeing alerts not yet reviewed ({len(pending)}), '
+                   f'newest first; use Review alerts to clear them:']
+                  + [alerts.describe(alert) for alert in pending],
+                  'red' if urgent else 'yellow'))
     for row in rows:
         print('  '.join(text.ljust(width)
                         for text, width in zip(row, widths))

@@ -2,6 +2,7 @@ import os
 from datetime import date, datetime, timedelta
 
 import storage
+from display import style
 from validation import ValidationError, ask_menu
 
 # Bookable time slots (a tuple, so the list cannot be changed by accident)
@@ -23,6 +24,9 @@ _TIMESTAMP = "%Y-%m-%dT%H:%M:%S"  # Email timestamp
 MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+
+# Calendar marks shown in colour: requested and confirmed
+MARK_STYLES = {"R": "yellow", "C": "green"}
 
 
 # --------------------------------------------------------------------------- #
@@ -394,7 +398,8 @@ def calendar_text(username):
             mark = taken.get((day.isoformat(), slot))
             if mark is None:
                 mark = "." if day >= first_bookable else "-"
-            cells.append(mark)
+            cells.append(style(mark, MARK_STYLES[mark])
+                         if mark in MARK_STYLES else mark)
         lines.append(f"{DAYS[day.weekday()]} {day.day:02d} "
                      f"{MONTHS[day.month - 1]}  " + "   ".join(cells))
     return "\n".join(lines)
@@ -479,8 +484,8 @@ def patient_appointments_menu(username):
                 continue
             try:
                 booking = request_booking(username, mhwp, d, t)
-                print(f"Requested appointment #{booking['id']} on "
-                      f"{format_date(d)} at {t}.")
+                print(style(f"Requested appointment #{booking['id']} on "
+                            f"{format_date(d)} at {t}.", "green"))
             except ValidationError as exc:
                 print(exc)
 
@@ -538,7 +543,7 @@ def mhwp_appointments_menu(username):
             try:
                 if answer == 1:
                     confirm_booking(b["id"], username)
-                    print("Appointment confirmed.")
+                    print(style("Appointment confirmed.", "green"))
                 elif answer == 2:
                     cancel_booking(b["id"], username)
                     print("Request cancelled.")

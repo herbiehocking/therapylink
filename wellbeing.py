@@ -4,6 +4,7 @@ from datetime import date, datetime
 from validation import ask_name, ask_email, ask_text, ask_menu, ask_mood
 from alerts import LOW_MOOD_DAYS, low_mood_streak, raise_alert, who_was_told
 from appointments import format_timestamp
+from display import style
 
 # The built-in catalogue of exercises (a tuple, so it cannot be changed by
 # accident)
@@ -77,7 +78,7 @@ def edit_details(user, fields):
     users = load("users")
     users[user.username] = user.to_dict()
     save("users", users)
-    print("Your details have been updated successfully.")
+    print(style("Your details have been updated successfully.", "green"))
 
 
 def remove_wellbeing_for(username):
@@ -126,7 +127,7 @@ def record_mood(user):
                     break
         moods.append(new_mood)
         save("moods", moods)
-        print("Your mood has been saved.")
+        print(style("Your mood has been saved.", "green"))
         mine = [mood for mood in moods if mood["patient"] == user.username]
         if low_mood_streak(mine, date.today()):
             alert = raise_alert(user.username, f"very low mood for "
@@ -153,7 +154,7 @@ def write_journal(user):
         "text": journal_entry}
     journals.append(new_journal)
     save("journals", journals)
-    print("Your journal entry has been saved.")
+    print(style("Your journal entry has been saved.", "green"))
 
 
 def view_journals(user):

@@ -1,3 +1,5 @@
+from display import MOOD_STYLES, heading, style
+
 MOODS = {
     6: "Dark green (Very good)",
     5: "Light green (Good)",
@@ -135,7 +137,7 @@ def ask_menu(options, title=None, back_label="Back"):
     """Print a numbered menu and return the number chosen, asking again
     until it is valid; 0 is back_label."""
     if title:
-        print(f"\n=== {title} ===")
+        print(heading(title))
     for number, option in enumerate(options, start=1):
         print(f"{number}. {option}")
     print(f"0. {back_label}")
@@ -144,27 +146,18 @@ def ask_menu(options, title=None, back_label="Back"):
         try:
             choice = int(choice)
         except ValueError:
-            print(menu_error(len(options)))
+            print(style(menu_error(len(options)), "yellow"))
             continue
         if choice < 0 or choice > len(options):
-            print(menu_error(len(options)))
+            print(style(menu_error(len(options)), "yellow"))
             continue
         return choice
 
 
 def ask_mood():
-    colours = {
-        6: "\u001b[32m",
-        5: "\u001b[92m",
-        4: "\u001b[93m",
-        3: "\u001b[33m",
-        2: "\u001b[91m",
-        1: "\u001b[31m"
-    }
-
-    print("\n=== How are you feeling today? ===")
+    print(heading("How are you feeling today?"))
     for number, option in MOODS.items():
-        print(f"{colours[number]}{number}. {option}\u001b[0m")
+        print(style(f"{number}. {option}", MOOD_STYLES[number]))
     print("0. Back")
 
     while True:
@@ -172,12 +165,12 @@ def ask_mood():
         try:
             mood = int(mood)
         except ValueError:
-            print(menu_error(len(MOODS)))
+            print(style(menu_error(len(MOODS)), "yellow"))
             continue
         if mood == 0:
             return None
         elif mood not in MOODS:
-            print(menu_error(len(MOODS)))
+            print(style(menu_error(len(MOODS)), "yellow"))
             continue
         else:
             return mood
