@@ -11,6 +11,7 @@ import records
 import storage
 import validation
 import wellbeing
+from users import MHWP, Patient
 
 LOG_FILE = os.path.join(storage.DATA_DIR, "app.log")
 
@@ -48,9 +49,9 @@ def setup_logging():
 
 def login(users):
     """Ask for a username and password until they match a user, and return
-    that user; return None to quit."""
+    that user; return None to go back."""
     while True:
-        username = input("\nUsername (0 to quit): ").strip()
+        username = input("\nUsername (0 to go back): ").strip()
         if username == "0":
             return None
         password = input("Password: ")
@@ -60,6 +61,41 @@ def login(users):
             return user
         logging.info("Failed login for username %r", username)
         print("Invalid username or password.")
+
+
+def register(users):
+    """Create a patient or MHWP account from the user's answers and save it;
+    return the new user, or None if they cancel."""
+    role = validation.ask_menu(["Patient", "Practitioner (MHWP)"],
+                               title="Register: choose your role")
+    if role == 0:
+        return None
+    print("Type 0 at any question to cancel.")
+    questions = [
+        lambda: validation.ask_username(
+            "Username (3 to 20 letters or numbers): ", set(users)),
+        validation.ask_new_password,
+        lambda: validation.ask_name("First name: "),
+        lambda: validation.ask_name("Last name: "),
+        lambda: validation.ask_email("Email: "),
+    ]
+    if role == 1:
+        questions.append(
+            lambda: validation.ask_email("Emergency contact email: "))
+    answers = []
+    for question in questions:
+        answer = question()
+        if answer is None:
+            print("Registration cancelled.")
+            return None
+        answers.append(answer)
+    user = Patient(*answers) if role == 1 else MHWP(*answers)
+    users[user.username] = user
+    storage.save_users(users)
+    logging.info("%s registered as %s", user.username, user.role)
+    print(f"Account created for {user.full_name()}. You can now log in as "
+          f"{user.username}.")
+    return user
 
 
 def menu_options(user):
@@ -148,16 +184,23 @@ def enable_colours():
 
 
 def run_app():
-    """Prepare the data, then log users in and out until someone types 0 to
-    quit."""
+    """Prepare the data, then let people log in, log out and register until
+    someone chooses Quit."""
     enable_colours()
     print("=== Welcome to TherapyLink ===")
     storage.prepare_data()
     print(SAMPLE_LOGINS)
     while True:
+        choice = validation.ask_menu(["Log in", "Register"],
+                                     title="TherapyLink", back_label="Quit")
+        if choice == 0:
+            return
+        if choice == 2:
+            register(storage.load_users())
+            continue
         user = login(storage.load_users())
         if user is None:
-            return
+            continue
         # latest details, so a name changed this session is used
         user = role_menu(user.username) or user
         logging.info("%s logged out", user.username)

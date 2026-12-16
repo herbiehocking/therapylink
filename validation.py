@@ -68,6 +68,62 @@ def ask_email(prompt, allow_empty=False):
                 return email
 
 
+def check_username(username, taken):
+    """Return the username in lower case if a new account can use it, or
+    raise ValidationError; taken holds the usernames already in use."""
+    username = username.strip().lower()
+    if len(username) < 3 or len(username) > 20:
+        raise ValidationError("Your username must be between 3 and 20 "
+                              "characters. Please try again.")
+    if not (username.isascii() and username.isalnum()
+            and username[0].isalpha()):
+        raise ValidationError("Your username must start with a letter and "
+                              "use only letters and numbers. Please try "
+                              "again.")
+    if username in taken:
+        raise ValidationError("That username is already taken. Please "
+                              "choose another.")
+    return username
+
+
+def ask_username(prompt, taken):
+    """Keep asking until the username can be used for a new account and
+    return it; or None for 0."""
+    while True:
+        username = input(prompt).strip()
+        if username == "0":
+            return None
+        try:
+            return check_username(username, taken)
+        except ValidationError as e:
+            print(e)
+
+
+def check_new_password(password):
+    """Raise ValidationError unless the password is long enough for a new
+    account."""
+    if len(password) < 4:
+        raise ValidationError("Your password must be at least 4 characters. "
+                              "Please try again.")
+
+
+def ask_new_password():
+    """Ask for a new password twice until it is valid and both match, and
+    return it; or None for 0."""
+    while True:
+        password = input("Password (at least 4 characters): ")
+        if password == "0":
+            return None
+        try:
+            check_new_password(password)
+        except ValidationError as e:
+            print(e)
+            continue
+        if input("Type the password again: ") == password:
+            return password
+        print("The passwords do not match. Please try again.")
+
+
 def menu_error(highest):
     """The one message every menu shows for a choice that is not on it."""
     if highest == 0:

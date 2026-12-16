@@ -70,12 +70,12 @@ def main():
     run("an unknown option shows the help", [], ["Unknown option", "Usage:"],
         args=["--nonsense"])
     run("first run creates the sample data, bad logins are refused",
-        ["nobody", "", "patient1", "wrong", "0"],
+        ["1", "nobody", "", "patient1", "wrong", "0", "0"],
         ["sample users and data have been created",
          "Invalid username or password"])
 
     run("patient: every feature, and bad menu input", [
-        "patient1", "",
+        "1", "patient1", "",
         "abc", "99", "",  # bad menu choices are asked again
         "1", "", "", "", "",  # edit details, keeping every value
         "2", "5", "smoke test mood",  # record today's mood
@@ -92,7 +92,7 @@ def main():
          "Requested appointment"])
 
     run("MHWP: dashboard, confirm the request, calendar, inbox, records", [
-        "mhwp1", "",
+        "1", "mhwp1", "",
         "1",  # dashboard
         "2", "2", "1", "1",  # appointments: confirm the first request
         "1",  # calendar
@@ -107,11 +107,11 @@ def main():
          "Note added to record", "smoke test note"])
 
     run("patient: changes survive a restart, confirmation email arrives", [
-        "patient1", "", "4", "6", "3", "1", "0", "0", "0", "0"],
+        "1", "patient1", "", "4", "6", "3", "1", "0", "0", "0", "0"],
         ["smoke test journal entry", "Subject: Appointment confirmed"])
 
     run("admin: summary, allocate, disable, edit, delete", [
-        "admin", "",
+        "1", "admin", "",
         "5",  # summary
         "1", "6", "1",  # allocate patient6 to mhwp1
         "4", "5",  # disable patient2
@@ -123,11 +123,25 @@ def main():
          "Oliver Bennett is now disabled",
          "Your details have been updated", "Mohammed Khan was deleted"])
 
-    run("a disabled user can only log out", ["patient2", "", "0", "0"],
+    run("a disabled user can only log out",
+        ["1", "patient2", "", "0", "0"],
         ["Your account is disabled"])
-    run("a deleted user can no longer log in", ["patient4", "", "0"],
+    run("a deleted user can no longer log in", ["1", "patient4", "", "0"],
         ["Invalid username or password"])
-    run("input ending mid-session closes cleanly", ["patient1", ""],
+    run("a new patient registers and logs in; the admin allocates them", [
+        "2", "2", "0",  # start registering an MHWP, then cancel
+        "2", "1",  # register as a patient
+        "patient1", "newpatient",  # a taken username is refused
+        "abc", "abcd", "abce", "abcd", "abcd",  # too short, then a mismatch
+        "Sam", "Taylor", "sam@example.com", "kim@example.com",
+        "1", "newpatient", "abcd", "0",  # log in as them, then log out
+        "1", "admin", "", "1", "6", "1", "0",  # allocate them to mhwp1
+        "0"],
+        ["Registration cancelled.", "That username is already taken",
+         "do not match", "Account created for Sam Taylor",
+         "=== Patient menu: Sam Taylor ===",
+         "Sam Taylor is allocated to James Okafor."])
+    run("input ending mid-session closes cleanly", ["1", "patient1", ""],
         ["Thank you for using TherapyLink"])
 
     with open(os.path.join(APP, "data", "moods.json"), "w",

@@ -6,6 +6,7 @@ A command-line mental health management system for COMP0066. Patients, mental he
 
 - **Patients** edit their details, record a daily mood on a six-colour scale with a comment, keep a journal, search meditation and relaxation exercises, book and cancel appointments on their MHWP's calendar, and read emails about their bookings.
 - **MHWPs** see a dashboard of their patients with a 14-day mood chart for each, a four-week calendar, appointment requests to confirm or cancel, and an inbox. They add conditions (from a fixed list) and notes to their patients' records.
+- **Anyone** can register as a patient or MHWP; new patients wait for the admin to allocate them an MHWP.
 - **The admin** allocates patients to MHWPs; edits, deletes, disables and re-enables patients and MHWPs; and sees a summary that includes each MHWP's confirmed bookings this week.
 
 Every change is saved straight away. Bad input gets a short message and the question again, never a traceback. Emails are simulated: they arrive in the app's inbox and are also written to `data/outbox/`.
@@ -20,7 +21,7 @@ python3 main.py --reset   replace all saved data with the sample data
 python3 main.py --help    show the help
 ```
 
-Logins: `admin`, `patient1` to `patient6` and `mhwp1` to `mhwp3`, all with an empty password (just press Enter).
+Choose `1` to log in or `2` to register. Sample logins: `admin`, `patient1` to `patient6` and `mhwp1` to `mhwp3`, all with an empty password (just press Enter).
 
 The first run creates realistic sample data in a `data/` folder next to `main.py`; errors are logged to `data/app.log`.
 
