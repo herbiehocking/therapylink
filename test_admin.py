@@ -8,6 +8,7 @@ from contextlib import redirect_stdout
 from unittest.mock import patch
 
 import admin
+import alerts
 import storage
 
 
@@ -79,6 +80,12 @@ class AdminTests(unittest.TestCase):
             self.assertTrue(admin.is_admin(self.users["admin"]))
             self.assertFalse(admin.is_admin(self.users["patient1"]))
             self.assertFalse(admin.is_admin(self.users["mhwp1"]))
+
+    def test_deleting_a_patient_removes_their_alerts(self):
+        alerts.raise_alert("patient4", "x")
+        self.run_with_input(admin.delete_user, ["7", "1"])  # Mohammed Khan
+        self.assertEqual(alerts.alerts_for(["patient4"],
+                                           include_reviewed=True), [])
 
     def test_non_admins_are_refused_and_nothing_changes(self):
         before = storage.load("users")

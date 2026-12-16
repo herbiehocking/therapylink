@@ -6,6 +6,7 @@ A command-line mental health management system for COMP0066. Patients, mental he
 
 - **Patients** edit their details, record a daily mood on a six-colour scale with a comment, keep a journal, search meditation and relaxation exercises, book and cancel appointments on their MHWP's calendar, read emails about their bookings, and complete the PHQ-9 (depression) and GAD-7 (anxiety) questionnaires, with crisis contacts shown straight away if an answer suggests a risk of self-harm.
 - **MHWPs** see a dashboard of their patients with a 14-day mood chart and PHQ-9 and GAD-7 scores and trends for each, a four-week calendar, appointment requests to confirm or cancel, and an inbox. They add conditions (from a fixed list) and notes to their patients' records.
+- **Wellbeing alerts**: a risky PHQ-9 answer, a severe score or three very low moods in a row alert the patient's MHWP (or the admin, if they have none); urgent alerts also email the emergency contact. MHWPs see alerts on their dashboard and mark them as reviewed.
 - **Anyone** can register as a patient or MHWP; new patients wait for the admin to allocate them an MHWP.
 - **The admin** allocates patients to MHWPs; edits, deletes, disables and re-enables patients and MHWPs; and sees a summary that includes each MHWP's confirmed bookings this week.
 

@@ -2,6 +2,7 @@ from datetime import date, datetime, timedelta
 from validation import ask_menu, ask_text, MOODS
 from storage import load, save, name_of
 from appointments import bookings_for, format_date, format_timestamp
+import alerts
 import screening
 
 
@@ -180,6 +181,13 @@ def dashboard(mhwp_user, users):
     widths = [max(len(row[column]) for row in rows)
               for column in range(len(rows[0]) - 1)]
     print(f'\n=== Dashboard: {len(patients)} patient(s) ===')
+    pending = alerts.alerts_for(patients)
+    if pending:
+        print(f'Wellbeing alerts not yet reviewed ({len(pending)}), '
+              f'newest first; use Review alerts to clear them:')
+        for alert in pending:
+            print('  ' + alerts.describe(alert))
+        print()
     for row in rows:
         print('  '.join(text.ljust(width)
                         for text, width in zip(row, widths))

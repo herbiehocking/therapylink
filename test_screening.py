@@ -86,6 +86,7 @@ class SavedResultTests(unittest.TestCase):
         self.tmp = tempfile.mkdtemp()
         self.real_data_dir = storage.DATA_DIR
         storage.DATA_DIR = self.tmp
+        storage.save("users", storage.sample_data()["users"])
         self.amelia = Patient("patient1", "", "Amelia", "Hughes",
                               "amelia@example.com", "tom@example.com")
 
@@ -138,6 +139,19 @@ class SavedResultTests(unittest.TestCase):
             user, "PHQ-9"), ["1"] * 8 + ["2"])
         self.assertIn("Samaritans", output)
         self.assertIn("999", output)
+        self.assertIn("your MHWP and your emergency contact have been told",
+                      output)
+
+    def test_severe_score_alerts_the_mhwp_but_mild_does_not(self):
+        mild = self.run_menu(lambda user: screening.take_questionnaire(
+            user, "GAD-7"), ["2"] * 7)
+        self.assertNotIn("been told", mild)
+        severe = self.run_menu(lambda user: screening.take_questionnaire(
+            user, "PHQ-9"), ["4"] * 8 + ["1"])
+        self.assertIn("Severe.", severe)
+        self.assertIn("So that you get support, your MHWP has been told.",
+                      severe)
+        self.assertNotIn("Samaritans", severe)
 
     def test_asks_before_replacing_today_and_keep_changes_nothing(self):
         screening.save_result("patient1", "GAD-7", [3] * 7)

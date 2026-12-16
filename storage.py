@@ -23,6 +23,7 @@ FILE_TYPES = {
     "bookings": list,
     "emails": list,
     "screenings": list,
+    "alerts": list,
 }
 
 
@@ -280,6 +281,7 @@ def sample_data():
         "moods": moods,
         "journals": journals,
         "screenings": screenings,
+        "alerts": [],
         "bookings": bookings,
         "emails": [],
     }

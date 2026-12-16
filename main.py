@@ -6,6 +6,7 @@ import os
 import sys
 
 import admin
+import alerts
 import appointments
 import records
 import screening
@@ -124,6 +125,8 @@ def menu_options(user):
             ("Patient records",
              lambda: records.patients_records_menu(
                  user, storage.load_users())),
+            ("Review alerts",
+             lambda: alerts.review_menu(user, storage.load_users())),
         ]
     return [
         ("Edit my details",
