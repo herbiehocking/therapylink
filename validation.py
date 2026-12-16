@@ -1,4 +1,4 @@
-from display import heading, style
+from display import MOOD_STYLES, heading, style
 
 MOODS = {
     6: "Dark green (Very good)",
@@ -155,18 +155,9 @@ def ask_menu(options, title=None, back_label="Back"):
 
 
 def ask_mood():
-    colours = {
-        6: "\u001b[32m",
-        5: "\u001b[92m",
-        4: "\u001b[93m",
-        3: "\u001b[33m",
-        2: "\u001b[91m",
-        1: "\u001b[31m"
-    }
-
     print(heading("How are you feeling today?"))
     for number, option in MOODS.items():
-        print(f"{colours[number]}{number}. {option}\u001b[0m")
+        print(style(f"{number}. {option}", MOOD_STYLES[number]))
     print("0. Back")
 
     while True:

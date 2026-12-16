@@ -3,7 +3,7 @@ from validation import ask_menu, ask_text, MOODS
 from storage import load, save, name_of
 from appointments import bookings_for, format_date, format_timestamp
 import alerts
-from display import box
+from display import MOOD_STYLES, box, style
 import screening
 
 
@@ -123,8 +123,9 @@ def mood_chart(entries, today):
             lines.append(f'  {label}  {"":6}  -  no entry')
         else:
             recorded.append((score, day))
-            lines.append(f'  {label}  {mood_bar(score):6}  {score}  '
-                         f'{MOODS[score]}')
+            # pad the bar before colouring it, so the columns line up
+            bar = style(f'{mood_bar(score):6}', MOOD_STYLES[score])
+            lines.append(f'  {label}  {bar}  {score}  {MOODS[score]}')
     if recorded:
         average = sum(score for score, day in recorded) / len(recorded)
         lowest, lowest_day = min(recorded, key=lambda pair: pair[0])

@@ -25,6 +25,9 @@ MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun",
           "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 DAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
+# Calendar marks shown in colour: requested and confirmed
+MARK_STYLES = {"R": "yellow", "C": "green"}
+
 
 # --------------------------------------------------------------------------- #
 # Reading and writing bookings and emails (through the shared storage module)
@@ -395,7 +398,8 @@ def calendar_text(username):
             mark = taken.get((day.isoformat(), slot))
             if mark is None:
                 mark = "." if day >= first_bookable else "-"
-            cells.append(mark)
+            cells.append(style(mark, MARK_STYLES[mark])
+                         if mark in MARK_STYLES else mark)
         lines.append(f"{DAYS[day.weekday()]} {day.day:02d} "
                      f"{MONTHS[day.month - 1]}  " + "   ".join(cells))
     return "\n".join(lines)
