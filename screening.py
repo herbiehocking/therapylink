@@ -7,6 +7,10 @@ educational grant from Pfizer Inc. No permission is required to reproduce
 them. They screen for symptoms; they do not give a diagnosis.
 """
 
+from datetime import date, datetime
+
+import storage
+from appointments import format_timestamp
 from validation import ValidationError, ask_menu
 
 # How often each problem has bothered the patient; the score is the index
@@ -67,6 +71,9 @@ CRISIS_SUPPORT = (
     "Your MHWP will also see your answers."
 )
 
+NOT_A_DIAGNOSIS = ("This is a screening questionnaire, not a diagnosis. Your "
+                   "MHWP will see your results.")
+
 
 def total_score(answers):
     """Return the total score for a list of answers (each 0 to 3)."""
@@ -108,3 +115,101 @@ def ask_questionnaire(code):
             return None
         answers.append(choice - 1)
     return answers
+
+
+def highest_score(code):
+    """Return the highest possible total for a questionnaire."""
+    return 3 * len(QUESTIONNAIRES[code]["questions"])
+
+
+def results_for(username, code=None):
+    """Return a patient's saved results, oldest first, optionally for one
+    questionnaire only."""
+    results = [result for result in storage.load("screenings")
+               if result["patient"] == username
+               and (code is None or result["questionnaire"] == code)]
+    results.sort(key=lambda result: result["timestamp"])
+    return results
+
+
+def save_result(username, code, answers):
+    """Save a result timestamped now, replacing any result for the same
+    questionnaire from earlier today; return the new result."""
+    now = datetime.now()
+    today = now.date().isoformat()
+    results = [result for result in storage.load("screenings")
+               if not (result["patient"] == username
+                       and result["questionnaire"] == code
+                       and result["timestamp"].startswith(today))]
+    result = {"patient": username, "questionnaire": code,
+              "timestamp": now.isoformat(timespec="seconds"),
+              "answers": answers}
+    results.append(result)
+    storage.save("screenings", results)
+    return result
+
+
+def remove_screenings_for(username):
+    """Delete all of a patient's results, for when their account is
+    deleted."""
+    storage.save("screenings", [result for result in storage.load("screenings")
+                                if result["patient"] != username])
+
+
+def describe(result):
+    """Return one result as a line of text, e.g. 'Tue 15 Dec 2026, 18:31
+    PHQ-9 12/27 Moderate'."""
+    code = result["questionnaire"]
+    total = total_score(result["answers"])
+    return (f"{format_timestamp(result['timestamp'])}  {code}  "
+            f"{total}/{highest_score(code)}  {severity(code, total)}")
+
+
+def take_questionnaire(user, code):
+    """Let a patient complete a questionnaire, save it and show the score,
+    with crisis contacts if their answers raise a risk of self-harm."""
+    today = date.today().isoformat()
+    if any(result["timestamp"].startswith(today)
+           for result in results_for(user.username, code)):
+        choice = ask_menu(["Replace today's result", "Keep today's result"],
+                          title=f"You have already completed the {code} "
+                                f"today")
+        if choice != 1:
+            return
+    answers = ask_questionnaire(code)
+    if answers is None:
+        print("Questionnaire cancelled: nothing was saved.")
+        return
+    save_result(user.username, code, answers)
+    total = total_score(answers)
+    print(f"\nYour {code} score is {total} out of {highest_score(code)}: "
+          f"{severity(code, total)}.")
+    print(NOT_A_DIAGNOSIS)
+    if needs_crisis_support(code, answers):
+        print("\n" + CRISIS_SUPPORT)
+
+
+def view_results(user):
+    """Print a patient's questionnaire results, oldest first."""
+    results = results_for(user.username)
+    if not results:
+        print("\nYou have not completed any questionnaires yet.")
+        return
+    print("\nYour questionnaire results, oldest first:")
+    for result in results:
+        print("  " + describe(result))
+
+
+def screening_menu(user):
+    """Show the patient's questionnaire menu until they go back."""
+    codes = tuple(QUESTIONNAIRES)
+    options = [QUESTIONNAIRES[code]["name"] for code in codes]
+    options.append("My past results")
+    while True:
+        choice = ask_menu(options, title="Wellbeing questionnaires")
+        if choice == 0:
+            return
+        if choice == len(options):
+            view_results(user)
+        else:
+            take_questionnaire(user, codes[choice - 1])

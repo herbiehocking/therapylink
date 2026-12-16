@@ -110,6 +110,17 @@ def main():
         "1", "patient1", "", "4", "6", "3", "1", "0", "0", "0", "0"],
         ["smoke test journal entry", "Subject: Appointment confirmed"])
 
+    run("patient: questionnaires, with crisis contacts after PHQ-9 q9", [
+        "1", "patient3", "",
+        "7",  # wellbeing questionnaires
+        "2", "2", "2", "2", "2", "2", "2", "2",  # GAD-7: "Several days"
+        "1", "1", "1", "1", "1", "1", "1", "1", "1", "2",  # PHQ-9, q9 > 0
+        "3",  # past results
+        "0", "0", "0"],
+        ["Your GAD-7 score is 7 out of 21: Mild.", "not a diagnosis",
+         "Your PHQ-9 score is 1 out of 27: Minimal.", "Samaritans",
+         "Your questionnaire results, oldest first:"])
+
     run("admin: summary, allocate, disable, edit, delete", [
         "1", "admin", "",
         "5",  # summary

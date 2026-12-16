@@ -22,6 +22,7 @@ FILE_TYPES = {
     "journals": list,
     "bookings": list,
     "emails": list,
+    "screenings": list,
 }
 
 
@@ -208,6 +209,25 @@ def sample_data():
         time."""
         return f"{(today - timedelta(days=days)).isoformat()}T{time}"
 
+    # Past PHQ-9 and GAD-7 answers (each 0 to 3), so trends show at once
+    screening_rows = (
+        ("patient1", "PHQ-9", 28, (1, 1, 1, 1, 0, 1, 1, 0, 0)),
+        ("patient1", "PHQ-9", 14, (1, 0, 1, 0, 0, 1, 0, 0, 0)),
+        ("patient1", "GAD-7", 28, (2, 2, 2, 1, 1, 1, 2)),
+        ("patient1", "GAD-7", 14, (1, 1, 1, 1, 0, 1, 1)),
+        ("patient2", "PHQ-9", 28, (1, 1, 1, 1, 1, 1, 1, 0, 0)),
+        ("patient2", "PHQ-9", 14, (2, 2, 2, 2, 1, 2, 1, 1, 0)),
+        ("patient2", "GAD-7", 14, (1, 1, 1, 1, 0, 1, 1)),
+        ("patient3", "GAD-7", 21, (1, 0, 1, 0, 0, 1, 0)),
+        ("patient5", "PHQ-9", 28, (2, 2, 2, 2, 1, 2, 2, 1, 0)),
+        ("patient5", "PHQ-9", 7, (1, 1, 1, 1, 1, 1, 1, 0, 0)),
+        ("patient5", "GAD-7", 7, (2, 1, 1, 1, 1, 1, 1)),
+    )
+    screenings = [{"patient": patient, "questionnaire": code,
+                   "timestamp": days_ago(days, "18:30:00"),
+                   "answers": list(answers)}
+                  for patient, code, days, answers in screening_rows]
+
     journals = [
         {"patient": "patient1", "timestamp": days_ago(9, "21:14:05"),
          "text": "Started the breathing exercises James suggested. They "
@@ -259,6 +279,7 @@ def sample_data():
         "counters": {"bookings": len(bookings), "emails": 0},
         "moods": moods,
         "journals": journals,
+        "screenings": screenings,
         "bookings": bookings,
         "emails": [],
     }

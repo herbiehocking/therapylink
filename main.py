@@ -8,6 +8,7 @@ import sys
 import admin
 import appointments
 import records
+import screening
 import storage
 import validation
 import wellbeing
@@ -135,6 +136,8 @@ def menu_options(user):
          wellbeing.search_meditation),
         ("Appointments and inbox",
          lambda: appointments.patient_appointments_menu(user.username)),
+        ("Wellbeing questionnaires (PHQ-9, GAD-7)",
+         lambda: screening.screening_menu(user)),
     ]
 
 

@@ -1,11 +1,15 @@
 """Tests for screening.py (run with: python -m unittest)."""
 
 import io
+import shutil
+import tempfile
 import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
 import screening
+import storage
+from users import Patient
 from validation import ValidationError
 
 
@@ -72,6 +76,91 @@ class ScreeningTests(unittest.TestCase):
     def test_cancel_part_way_returns_none(self):
         result, _ = self.ask(["2", "0"])
         self.assertIsNone(result)
+
+
+class SavedResultTests(unittest.TestCase):
+    """Tests for saving results and the patient's questionnaire screens."""
+
+    def setUp(self):
+        """Point the shared storage at an empty temporary folder."""
+        self.tmp = tempfile.mkdtemp()
+        self.real_data_dir = storage.DATA_DIR
+        storage.DATA_DIR = self.tmp
+        self.amelia = Patient("patient1", "", "Amelia", "Hughes",
+                              "amelia@example.com", "tom@example.com")
+
+    def tearDown(self):
+        """Put the storage folder back and delete the temporary one."""
+        storage.DATA_DIR = self.real_data_dir
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def run_menu(self, function, typed):
+        """Call a screen for Amelia with the given answers typed in; return
+        what it printed."""
+        output = io.StringIO()
+        with patch("builtins.input", side_effect=typed), \
+                redirect_stdout(output):
+            function(self.amelia)
+        return output.getvalue()
+
+    def test_same_day_result_is_replaced(self):
+        screening.save_result("patient1", "GAD-7", [0] * 7)
+        screening.save_result("patient1", "GAD-7", [1] * 7)
+        screening.save_result("patient1", "PHQ-9", [0] * 9)
+        self.assertEqual(len(screening.results_for("patient1")), 2)
+        self.assertEqual(screening.results_for("patient1", "GAD-7")[0]
+                         ["answers"], [1] * 7)
+
+    def test_results_oldest_first_and_removed_on_delete(self):
+        storage.save("screenings", [
+            {"patient": "patient1", "questionnaire": "GAD-7",
+             "timestamp": "2026-12-10T09:00:00", "answers": [1] * 7},
+            {"patient": "patient1", "questionnaire": "GAD-7",
+             "timestamp": "2026-12-01T09:00:00", "answers": [0] * 7},
+            {"patient": "patient2", "questionnaire": "GAD-7",
+             "timestamp": "2026-12-05T09:00:00", "answers": [0] * 7}])
+        dates = [r["timestamp"][:10]
+                 for r in screening.results_for("patient1")]
+        self.assertEqual(dates, ["2026-12-01", "2026-12-10"])
+        screening.remove_screenings_for("patient1")
+        self.assertEqual(screening.results_for("patient1"), [])
+        self.assertEqual(len(screening.results_for("patient2")), 1)
+
+    def test_completing_shows_the_score_and_band(self):
+        output = self.run_menu(lambda user: screening.take_questionnaire(
+            user, "GAD-7"), ["2"] * 7)
+        self.assertIn("Your GAD-7 score is 7 out of 21: Mild.", output)
+        self.assertIn("not a diagnosis", output)
+        self.assertNotIn("Samaritans", output)
+
+    def test_crisis_contacts_shown_for_phq9_question_9(self):
+        output = self.run_menu(lambda user: screening.take_questionnaire(
+            user, "PHQ-9"), ["1"] * 8 + ["2"])
+        self.assertIn("Samaritans", output)
+        self.assertIn("999", output)
+
+    def test_asks_before_replacing_today_and_keep_changes_nothing(self):
+        screening.save_result("patient1", "GAD-7", [3] * 7)
+        output = self.run_menu(lambda user: screening.take_questionnaire(
+            user, "GAD-7"), ["2"])
+        self.assertIn("already completed the GAD-7 today", output)
+        self.assertEqual(screening.results_for("patient1")[0]["answers"],
+                         [3] * 7)
+
+    def test_past_results_screen(self):
+        self.assertIn("not completed any questionnaires",
+                      self.run_menu(screening.view_results, []))
+        screening.save_result("patient1", "PHQ-9", [2] * 9)
+        self.assertIn("PHQ-9  18/27  Moderately severe",
+                      self.run_menu(screening.view_results, []))
+
+    def test_sample_results_are_valid(self):
+        for result in storage.sample_data()["screenings"]:
+            code = result["questionnaire"]
+            questions = screening.QUESTIONNAIRES[code]["questions"]
+            self.assertEqual(len(result["answers"]), len(questions))
+            self.assertTrue(all(0 <= a <= 3 for a in result["answers"]))
+            screening.severity(code, screening.total_score(result["answers"]))
 
 
 if __name__ == "__main__":
