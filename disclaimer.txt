@@ -40,4 +40,4 @@ This acknowledgement was drafted by Claude from its conversations with the stude
 
 records.py
 
-Most of this code in the file was written by the student author. Claude (Claude Sonnet 5.5, Anthropic, https://claude.ai) was used as a support tutor: for guidance, explanations of Python concepts, code review and debugging. It also supplied some code snipets. This acknowledgement was drafted by Claude based on its conversation with the student author during the development of this project.
+Most of this code in the file was written by the student author. Claude (Claude Sonnet 5.5, Anthropic, https://claude.ai) was used as a support tutor: for guidance, explanations of Python concepts, code review and debugging. It also supplied some code snippets. This acknowledgement was drafted by Claude based on its conversation with the student author during the development of this project.
