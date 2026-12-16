@@ -1,0 +1,123 @@
+# Test checklist
+
+One row for every line of the [project brief](plan.md#required-features), plus the edge cases in [architecture.md](architecture.md#edge-cases). Each row says how to test it by hand, what should happen, and which automated tests also cover it.
+
+## How to test
+
+1. Start each section from the sample data: `python3 main.py --reset`, type `yes`, then `python3 main.py`.
+2. Log in with a username and an empty password (just press Enter).
+3. Run the rows of a section in order: some rely on an earlier row (noted in the steps).
+
+**Sample data:** patient1 Amelia Hughes and patient2 Oliver Bennett are allocated to mhwp1 James Okafor; patient3 Chloe Wright and patient4 Mohammed Khan to mhwp2 Priya Sharma; patient5 Ella O'Brien to mhwp3 Daniel Evans; patient6 Lucas Martin is unallocated. The admin is Sarah Collins.
+
+**Menus:**
+
+- **Admin:** 1 Allocate, 2 Edit, 3 Delete, 4 Disable or enable, 5 Summary. User lists show mhwp1 to mhwp3 as options 1 to 3, then patient1 to patient6 as 4 to 9.
+- **Patient:** 1 Edit my details, 2 Record today's mood, 3 Write a journal entry, 4 Read my journal, 5 Search meditation, 6 Appointments and inbox (1 Book, 2 My appointments, 3 Inbox).
+- **MHWP:** 1 Dashboard, 2 Appointments and inbox (1 My calendar, 2 Appointment requests, 3 Confirmed appointments, 4 Inbox), 3 Patient records.
+
+**Automated tests** (run on Ubuntu and Windows by GitHub on every pull request):
+
+- `python3 -m unittest discover`: the unit tests in `test_admin.py`, `test_appointments.py` and `test_records.py`.
+- `python3 tests/smoke_test.py`: a walkthrough that runs `main.py` as a user would, for every role (scenarios are quoted below in *italics*).
+- `python3 -m pycodestyle .`: PEP 8.
+
+**Result key:** Pass, Fail (with the issue or fix), or Not run.
+
+## Login and logout
+
+| ID | Requirement | Steps | Expected | Automated | Result |
+|---|---|---|---|---|---|
+| L1 | Every user type logs in with a username and an empty password (Note 1) | Log in as `admin`, then `mhwp1`, then `patient1`, each with an empty password | The role's menu, titled with the name, e.g. `=== Patient menu: Amelia Hughes ===` | *every role scenario* | Not run |
+| L2 | Wrong details are refused | Log in as `nobody`; then `patient1` with password `wrong` | `Invalid username or password.` each time, then asked again | *first run creates the sample data, bad logins are refused* | Not run |
+| L3 | Every user type logs out | From each role's menu, choose `0` | `Goodbye, <first name>. You have been logged out.` and back at the login | *every role scenario* | Not run |
+| L4 | Quit from the login | At the username prompt, type `0` | `Thank you for using TherapyLink.` and the app closes | *every scenario* | Not run |
+
+## Admin
+
+| ID | Requirement | Steps | Expected | Automated | Result |
+|---|---|---|---|---|---|
+| A1 | (a)a Allocate a patient to an MHWP | Admin: 1, choose 6 (Lucas Martin), then 1 (James Okafor) | `Lucas Martin is allocated to James Okafor.`; Summary lists `Lucas Martin (patient6) -> James Okafor (mhwp1)` | *admin: summary, allocate, ...* | Not run |
+| A2 | One MHWP per patient: reallocating cancels upcoming bookings with the old MHWP | Admin: 1, choose 1 (Amelia Hughes), then 2 (Priya Sharma). Log in as patient1: 6, 3 | Amelia is allocated to Priya; her upcoming bookings with James are cancelled and both get an `Appointment cancelled` email giving the reason | `test_cancel_bookings_for` | Not run |
+| A3 | Allocating to the current MHWP changes nothing | Admin: 1, choose 2 (Oliver Bennett), then 1 (James Okafor) | `Oliver Bennett is already allocated to James Okafor.` | `test_allocating_to_the_same_mhwp_says_already` | Not run |
+| A4 | A patient cannot be allocated to a disabled MHWP | Admin: 4, 3 (disable Daniel Evans); then 1, choose any patient | Only James Okafor and Priya Sharma are offered. Re-enable Daniel afterwards (4, 3) | `test_disabled_mhwp_is_not_offered`, `test_no_enabled_mhwps` | Not run |
+| A5 | (a)b Edit an MHWP's information | Admin: 2, 1 (James Okafor); type `Jim`, press Enter for the rest | `Your details have been updated successfully.`; the MHWP menu title shows `Jim Okafor` | *admin: summary, allocate, ...* (keeps every value) | Not run |
+| A6 | (a)b Edit a patient's information, including the emergency email | Admin: 2, 8 (Ella O'Brien); keep the names, set email `ella@example.org` and emergency email `sean@example.org` | `Your details have been updated successfully.`; Summary and the patient's details show the new emails | none | Not run |
+| A7 | (a)b Bad values are refused while editing | Admin: 2, 4 (Amelia Hughes); first name `A1`, then `x`; email `amelia@` | The name and email messages from D1 and D2, then the same question again | none | Not run |
+| A8 | (a)c Delete a patient: their bookings are cancelled and their data removed | Admin: 3, 7 (Mohammed Khan), 1 to confirm. Then log in as `patient4`; and as mhwp2 open the inbox | `Mohammed Khan was deleted.`; patient4 gets `Invalid username or password.`; Priya has an `Appointment cancelled` email for his request | *admin: summary, allocate, ...*, *a deleted user can no longer log in*, `test_remove_appointments_for`, `test_remove_record_for` | Not run |
+| A9 | (a)c Delete an MHWP: their patients become unallocated | Admin: 3, 3 (Daniel Evans), 1. Then 5 (Summary) | `Daniel Evans was deleted.`; Ella O'Brien shows as `Unallocated`; her booking with Daniel is cancelled | none | Not run |
+| A10 | Deleting asks first | Admin: 3, 5 (Oliver Bennett), then 0 | Nothing is deleted; Oliver can still log in | none | Not run |
+| A11 | (a)d Disable a user: they can log in and out, nothing else | Admin: 4, 5 (Oliver Bennett). Log in as `patient2` | `Oliver Bennett is now disabled.`; patient2 sees `Your account is disabled, so you can only log out. Please contact the admin.` and only `0. Logout` | *admin: summary, allocate, ...*, *a disabled user can only log out* | Not run |
+| A12 | (a)d Enable the user again | Admin: 4, 5 (Enable Oliver Bennett). Log in as `patient2` | `Oliver Bennett is now enabled.`; the full patient menu is back | none | Not run |
+| A13 | The admin cannot be disabled, deleted or edited | Admin: open 2, 3 and 4 | Sarah Collins is never in the list | none | Not run |
+| A14 | (a)e Summary: patients, MHWPs, allocations, confirmed bookings per MHWP this week | Straight after a reset: Admin: 5 | `Patients: 6`, `MHWPs: 3`, each patient's allocation, and `Confirmed bookings per MHWP (Mon .. to Sun ..)` with this week's dates and a count for each MHWP | `test_admin_can_see_the_summary`, *admin: summary, ...* | Not run |
+| A15 | Only the admin can run admin features | Covered by unit test (not reachable from the menus) | `Permission Denied: Admin Access Required` and no change | `test_non_admins_are_refused_and_nothing_changes`, `test_only_admin_passes_the_check` | Not run |
+
+## Patient
+
+| ID | Requirement | Steps | Expected | Automated | Result |
+|---|---|---|---|---|---|
+| P1 | (b)a Edit own name, email and emergency email | patient1: 1; type `Amelia-Rose`, Enter, `amelia@example.org`, Enter | `Your details have been updated successfully.`; the menu title shows `Amelia-Rose Hughes` | *patient: every feature, ...* (keeps every value) | Not run |
+| P2 | (b)a Enter keeps a value, 0 cancels every change | patient1: 1; Enter, then `0` | `Your changes have been cancelled.`; nothing changed | none | Not run |
+| P3 | (b)b Mood of the day as a colour code, with a comment | patient3: 2; the six moods show in colour from `6. Dark green (Very good)` to `1. Dark red (Very bad)`; choose 5, comment `Good walk` | `Your mood has been saved.`; mhwp2's dashboard shows today's mood | *patient: every feature, ...* | Not run |
+| P4 | (b)b One mood per day: a second asks before replacing | patient3: 2 again, choose 4, comment, then 2 (Keep) and again 1 (Replace) | `You have already recorded a mood for today...`; Keep leaves 5, Replace saves 4 | none | Not run |
+| P5 | (b)c Journal entry saved with the date and time | patient1: 3, `Felt calmer today`; then 4 | `Your journal entry has been saved.`; the journal shows it first, under today's date and time, e.g. `Wed 16 Dec 2026, 14:05` | *patient: every feature, ...*, *patient: changes survive a restart, ...* | Not run |
+| P6 | (b)c An empty journal entry is refused | patient1: 3, press Enter | `The text field cannot be empty. Please try again.` | none | Not run |
+| P7 | (b)d Meditation search by keyword | patient1: 5, `sleep` | A menu of matching exercises including `Calm and Relaxing Sleep`; choosing one prints its link and opens it in the browser | *patient: every feature, ...* | Not run |
+| P8 | (b)d A search with no match | patient1: 5, `zzz` | `No matching meditation exercises found.` | none | Not run |
+| P9 | (b)e Book from the MHWP's calendar | patient1: 6, 1; the 4-week grid shows `.` free, `R`, `C` and `-`; type next Monday's date and `9:00` | `Requested appointment #<id> on <date> at 09:00.`; the slot shows `R` on mhwp1's calendar | *patient: every feature, ...*, `test_calendar_marks_requested_and_confirmed` | Not run |
+| P10 | (b)e A booked slot cannot be booked again | patient2: 6, 1; the same date and time as P9 | `James Okafor already has a requested appointment at <date> 09:00.` | `test_double_booking_rejected` | Not run |
+| P11 | (b)e Bad dates and times are refused | patient1: 6, 1; try `31/02/2027`, yesterday, a Saturday, a date five weeks ahead, then `16:00` and `9:30` | `Enter a real date as DD/MM/YYYY.`, `That date is in the past; pick tomorrow or later.`, `Appointments are Monday to Friday only.`, `That date is more than four weeks away.`, `Pick a slot from 09:00, 10:00, ..., 15:00.` | date and time tests in `test_appointments.py` | Not run |
+| P12 | (b)e Cancel an appointment | patient1: 6, 2, choose the P9 booking, reason `Feeling better` | `Appointment cancelled.`; the slot is free again on the calendar | `test_patient_cancel`, `test_calendar_cancelled_slot_is_free` | Not run |
+| P13 | (b)f An email for every confirmation and cancellation | After P12: patient1: 6, 3 (confirmation emails are checked in M2) | An unread `* Appointment cancelled` email; opening it shows the subject, the date received and the body with the reason; a copy is in `data/outbox/` | `test_confirm_sends_two_emails`, `test_patient_cancel`, `test_send_email_writes_outbox`, *patient: changes survive a restart, ...* | Not run |
+| P14 | Booking needs an allocated, enabled MHWP | patient6: 6, 1. Then as the admin: 4, 2 (disable Priya Sharma), and as patient3: 6, 1 | `You have no MHWP allocated; contact the admin.`; `Your MHWP is unavailable; contact the admin.` | `test_check_can_book_unallocated`, `test_check_can_book_disabled_mhwp` | Not run |
+
+## MHWP
+
+| ID | Requirement | Steps | Expected | Automated | Result |
+|---|---|---|---|---|---|
+| M1 | (c)a Calendar with requested and confirmed appointments | mhwp1: 2, 1 | A grid from today for four weeks, weekdays only, slots 09 to 15: `R` requested, `C` confirmed, `.` free, `-` unavailable (today and earlier) | `test_calendar_marks_requested_and_confirmed`, `test_calendar_today_unavailable_and_no_weekends` | Not run |
+| M2 | (c)b Confirm a request, emailing both | mhwp1: 2, 2, choose a request, 1 (Confirm) | `Appointment confirmed.`; the patient and the MHWP each get an `Appointment confirmed` email | *MHWP: dashboard, confirm the request, ...*, `test_confirm_sends_two_emails` | Not run |
+| M3 | (c)b Cancel a request or a confirmed appointment, emailing both | mhwp1: 2, 2, choose a request, 2; then 2, 3, choose one, reason `Unwell` | `Request cancelled.`; `Appointment cancelled.`; both people emailed each time | `test_patient_cancel`, `test_third_party_cannot_cancel` | Not run |
+| M4 | (c)c Add a note to a patient's record | mhwp1: 3, choose Amelia Hughes, 2, `Discussed sleep routine`; then 3 (View record) | `Note added to record`; the record shows the note with the date, time and `James Okafor` | *MHWP: dashboard, ..., records* | Not run |
+| M5 | (c)c, (c)d Add a condition from the predefined list | mhwp1: 3, Amelia Hughes, 1, choose Depression; then 1, Depression again | `Depression added to record`; then `Depression is already in record` | *MHWP: dashboard, ..., records* | Not run |
+| M6 | An MHWP only sees their own patients | mhwp1: 3 and 1 | Only Amelia Hughes and Oliver Bennett | `test_dashboard_only_shows_the_mhwps_own_patients` | Not run |
+| M7 | (c)e Dashboard: summary of all patients and a mood chart per patient | mhwp1: 1 | A table (patient, conditions, latest mood, next appointment), then for each patient their conditions, a 14-day mood bar chart with the average and lowest, and upcoming appointments | `test_dashboard_summary_shows_each_patient`, mood chart tests, *MHWP: dashboard, ...* | Not run |
+| M8 | An MHWP with no patients | Admin: 1, 5 (Ella O'Brien), 1 (James Okafor), so mhwp3 has no patients. Log in as mhwp3: 1, then 3 | `You do not have any patients yet.` on the dashboard and `You have no patients yet.` in records | `test_dashboard_says_none_for_missing_data` | Not run |
+
+## Persistence
+
+| ID | Requirement | Steps | Expected | Automated | Result |
+|---|---|---|---|---|---|
+| S1 | Every change survives closing and reopening the app | Make one change of each kind (details, mood, journal, booking, confirmation, note, condition, allocation, disable, delete), quit with `0`, start again | Every change is still there | *patient: changes survive a restart, ...* and the scenarios that follow it | Not run |
+
+## Data integrity
+
+| ID | Requirement | Steps | Expected | Automated | Result |
+|---|---|---|---|---|---|
+| D1 | Names must be realistic | patient1: 1; try `A`, `Amelia2`, then 31 letters | `Your name must be between 2 and 30 characters. Please try again.`; `Your name can only include letters, spaces, hyphens, and apostrophes. Please try again.` | none | Not run |
+| D2 | Emails must be realistic | patient1: 1, Enter twice; try `amelia`, `a@b@c.com`, `amelia @x.com`, `@x.com`, `amelia@x` | `Your email must have exactly one '@'.`, `Your email cannot contain spaces. Please try again.`, `Invalid email. Please try again.`, `Invalid domain. Please try again.` | none | Not run |
+| D3 | Impossible dates are refused | As P11, plus `29/02/2027` | `Enter a real date as DD/MM/YYYY.` | `test_fake_date_rejected` | Not run |
+| D4 | Conditions only from the predefined list | mhwp1: 3, a patient, 1 | Only the ten listed conditions can be chosen; anything else is a menu error | none | Not run |
+
+## Implementation and installation
+
+| ID | Requirement | Steps | Expected | Automated | Result |
+|---|---|---|---|---|---|
+| I1 | Runs on core Python 3.13 with no installs or setup | On a machine with only Python 3.13, unzip and run `python3 main.py` (`py main.py` on Windows) | The app starts and creates its sample data | GitHub runs everything on Ubuntu and Windows with Python 3.13 | Not run |
+| I2 | Usage help | `python3 main.py --help`; `python3 main.py --nonsense` | The usage text; `Unknown option: --nonsense` then the usage text | *--help shows the usage*, *an unknown option shows the help* | Not run |
+| I3 | Reset to the sample data | `python3 main.py --reset`, type `no`; then again, type `yes` | `Reset cancelled: nothing was changed.`; `All data has been reset to the sample data.` | *--reset restores the sample data* | Not run |
+| I4 | Works from any folder | From another folder, run `python3 <path>/main.py` | The same data is used; no `data` folder is created in the current folder | checked at the end of the walkthrough | Not run |
+
+## Edge cases
+
+| ID | Case | Steps | Expected | Automated | Result |
+|---|---|---|---|---|---|
+| E1 | Empty input, spaces only, letters or a huge number at a menu | patient1: press Enter, type spaces, `abc`, `99999999999` | `Please enter a number from 0 to 6.` and the same menu prompt again | *patient: every feature, and bad menu input* | Not run |
+| E2 | Ctrl+C, or the input ending mid-session | At any prompt press Ctrl+C | `Thank you for using TherapyLink.`; no traceback | *input ending mid-session closes cleanly* | Not run |
+| E3 | A data file is corrupt | Quit, write `{this is not json` into `data/moods.json`, start again | `Warning: the moods data could not be read, so it has been reset. It was kept as moods.json.broken-<date>-<time> in the data folder.`; the app works | *a corrupt data file is backed up and reset* | Not run |
+| E4 | The data folder is deleted | Quit, delete `data/`, start again | `First run: sample users and data have been created.` | *first run creates the sample data, ...* | Not run |
+| E5 | Two patients book the same slot | As P10 | The second is refused | `test_double_booking_rejected` | Not run |
+| E6 | A past appointment cannot be confirmed or cancelled | Unit tests only (the menus only list upcoming ones) | `That appointment has already passed.` | `test_cannot_confirm_past`, `test_cannot_cancel_past`, `test_earlier_today_is_not_upcoming` | Not run |
+| E7 | A user deleted while logged in elsewhere | Open two terminals. In one, log in as patient5; in the other, the admin deletes Ella O'Brien (3, 8, 1). Back in the first, choose any option | `Your account no longer exists, so you have been logged out.` | none | Not run |
+| E8 | Nothing unexpected reaches the user as a traceback | Run every row above | No `Traceback` or `Something went wrong` anywhere; `data/app.log` has no `ERROR` lines | the walkthrough fails on either | Not run |
