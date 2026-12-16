@@ -4,7 +4,7 @@ from datetime import date, datetime
 from validation import ask_name, ask_email, ask_text, ask_menu, ask_mood
 from alerts import LOW_MOOD_DAYS, low_mood_streak, raise_alert, who_was_told
 from appointments import format_timestamp
-from display import heading, style
+from display import box, heading, style
 
 # The built-in catalogue of exercises (a tuple, so it cannot be changed by
 # accident)
@@ -58,7 +58,7 @@ FIELD_LABELS = {
 
 def edit_details(user, fields):
     print("\nPress Enter to keep the current value for this field.")
-    print("Press 0 to cancel.")
+    print("Press 0 to cancel.\n")
     changes = {}
     for field in fields:
         current_value = getattr(user, field)
@@ -78,7 +78,7 @@ def edit_details(user, fields):
     users = load("users")
     users[user.username] = user.to_dict()
     save("users", users)
-    print(style("Your details have been updated successfully.", "green"))
+    print(style("\nYour details have been updated successfully.", "green"))
 
 
 def remove_wellbeing_for(username):
@@ -127,16 +127,16 @@ def record_mood(user):
                     break
         moods.append(new_mood)
         save("moods", moods)
-        print(style("Your mood has been saved.", "green"))
+        print(style("\nYour mood has been saved.", "green"))
         mine = [mood for mood in moods if mood["patient"] == user.username]
         if low_mood_streak(mine, date.today()):
             alert = raise_alert(user.username, f"very low mood for "
                                 f"{LOW_MOOD_DAYS} days in a row")
             if alert:
-                print("Your mood has been very low for a few days. "
-                      + who_was_told(alert)
-                      + " If you need help now, call NHS 111 or Samaritans "
-                      "on 116 123.")
+                print("\n" + box(["Your mood has been very low for a few "
+                                  "days.", who_was_told(alert),
+                                  "If you need help now, call NHS 111 or "
+                                  "Samaritans on 116 123."], "red"))
 
 
 def write_journal(user):
@@ -154,7 +154,7 @@ def write_journal(user):
         "text": journal_entry}
     journals.append(new_journal)
     save("journals", journals)
-    print(style("Your journal entry has been saved.", "green"))
+    print(style("\nYour journal entry has been saved.", "green"))
 
 
 def view_journals(user):

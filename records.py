@@ -28,7 +28,7 @@ def add_condition_to_record(record, condition):
         print(f'\n{condition} is already in record')
         return False
     record['conditions'].append(condition)
-    print(f'\n{condition} added to record')
+    print(style(f'\n{condition} added to record', 'green'))
     return True
 
 
@@ -37,7 +37,7 @@ def add_note_to_record(record, mhwp_username, text):
             'timestamp': datetime.now().isoformat(timespec='seconds'),
             'text': text}
     record['notes'].append(note)
-    print('Note added to record')
+    print(style('\nNote added to record', 'green'))
 
 
 def view_record(record):
@@ -131,6 +131,7 @@ def mood_chart(entries, today):
     if recorded:
         average = sum(score for score, day in recorded) / len(recorded)
         lowest, lowest_day = min(recorded, key=lambda pair: pair[0])
+        lines.append('')
         lines.append(f'  Average {average:.1f} ({MOODS[round(average)]}), '
                      f'lowest {lowest} on {lowest_day.strftime("%a %d %b")}')
     else:

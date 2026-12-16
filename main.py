@@ -76,7 +76,7 @@ def register(users):
                                title="Register: choose your role")
     if role == 0:
         return None
-    print("\nType 0 at any question to cancel.")
+    print("\nType 0 at any question to cancel.\n")
     questions = [
         lambda: validation.ask_username(
             "Username (3 to 20 letters or numbers): ", set(users)),
@@ -99,7 +99,7 @@ def register(users):
     users[user.username] = user
     storage.save_users(users)
     logging.info("%s registered as %s", user.username, user.role)
-    print(style(f"Account created for {user.full_name()}. You can now log "
+    print(style(f"\nAccount created for {user.full_name()}. You can now log "
                 f"in as {user.username}.", "green"))
     return user
 

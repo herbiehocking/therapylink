@@ -87,7 +87,8 @@ class RecordsTests(unittest.TestCase):
         chart = records.mood_chart([{"date": days_ago(1), "score": 4}],
                                    date.today())
         lines = chart.splitlines()
-        self.assertEqual(len(lines), 15)  # 14 days plus the average line
+        # 14 days, a blank line, then the average line
+        self.assertEqual(len(lines), 16)
         self.assertEqual(sum("no entry" in line for line in lines), 13)
 
     # -- latest mood and upcoming appointments ------------------------------

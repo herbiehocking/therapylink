@@ -12,7 +12,7 @@ from datetime import date, datetime
 import storage
 from alerts import raise_alert, who_was_told
 from appointments import format_timestamp
-from display import box, heading
+from display import box, heading, style
 from validation import ValidationError, ask_menu
 
 # How often each problem has bothered the patient; the score is the index
@@ -72,8 +72,8 @@ CRISIS_SUPPORT = (
     "  - Samaritans are there day or night: call 116 123 (free)."
 )
 
-NOT_A_DIAGNOSIS = ("This is a screening questionnaire, not a diagnosis. Your "
-                   "MHWP will see your results.")
+NOT_A_DIAGNOSIS = ("* This is a screening questionnaire, not a diagnosis. "
+                   "Your MHWP will see your results.")
 
 
 def total_score(answers):
@@ -106,7 +106,8 @@ def ask_questionnaire(code):
     scores (0 to 3), or None if the patient cancels."""
     questionnaire = QUESTIONNAIRES[code]
     questions = questionnaire["questions"]
-    print(f"\n{questionnaire['name']}: {INTRO}")
+    print("\n" + style(NOT_A_DIAGNOSIS, "italic"))
+    print(f"{questionnaire['name']}: {INTRO}")
     answers = []
     for number, question in enumerate(questions, start=1):
         choice = ask_menu(ANSWERS, back_label="Cancel",
@@ -163,7 +164,7 @@ def describe(result):
     code = result["questionnaire"]
     total = total_score(result["answers"])
     return (f"{format_timestamp(result['timestamp'])}  {code}  "
-            f"{total}/{highest_score(code)}  {severity(code, total)}")
+            f"{total:>2}/{highest_score(code)}  {severity(code, total)}")
 
 
 def latest_summary(username, code):
@@ -215,7 +216,6 @@ def take_questionnaire(user, code):
     total = total_score(answers)
     print(f"\nYour {code} score is {total} out of {highest_score(code)}: "
           f"{severity(code, total)}.")
-    print(NOT_A_DIAGNOSIS)
     band = severity(code, total)
     alert = None
     if needs_crisis_support(code, answers):

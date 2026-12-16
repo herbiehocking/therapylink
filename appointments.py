@@ -110,7 +110,7 @@ def ask_date(prompt="Date (DD/MM/YYYY, 0 to go back): "):
         try:
             return parse_booking_date(raw).isoformat()
         except ValidationError as exc:
-            print(exc)
+            print(f"{exc}\n")
 
 
 def parse_booking_time(text):
@@ -136,7 +136,7 @@ def ask_time(prompt="Time (HH:MM, 0 to go back): "):
         try:
             return parse_booking_time(raw)
         except ValidationError as exc:
-            print(exc)
+            print(f"{exc}\n")
 
 
 # Format a date for display
@@ -476,6 +476,7 @@ def patient_appointments_menu(username):
             print(heading(f"Your MHWP's calendar for the next "
                           f"{MAX_WEEKS_AHEAD} weeks"))
             print(calendar_text(mhwp))
+            print()
             d = ask_date()
             if d is None:
                 continue
@@ -484,7 +485,7 @@ def patient_appointments_menu(username):
                 continue
             try:
                 booking = request_booking(username, mhwp, d, t)
-                print(style(f"Requested appointment #{booking['id']} on "
+                print(style(f"\nRequested appointment #{booking['id']} on "
                             f"{format_date(d)} at {t}.", "green"))
             except ValidationError as exc:
                 print(exc)
@@ -506,7 +507,7 @@ def patient_appointments_menu(username):
             reason = input("\nReason for cancelling (optional): ").strip()
             try:
                 cancel_booking(b["id"], username, reason)
-                print("Appointment cancelled.")
+                print(style("\nAppointment cancelled.", "red"))
             except ValidationError as exc:
                 print(exc)
 
@@ -547,7 +548,7 @@ def mhwp_appointments_menu(username):
                     print(style("\nAppointment confirmed.", "green"))
                 elif answer == 2:
                     cancel_booking(b["id"], username)
-                    print("\nRequest cancelled.")
+                    print(style("\nRequest cancelled.", "red"))
             except ValidationError as exc:
                 print(f"\n{exc}")
 
@@ -567,7 +568,7 @@ def mhwp_appointments_menu(username):
             reason = input("\nReason for cancelling (optional): ").strip()
             try:
                 cancel_booking(b["id"], username, reason)
-                print("Appointment cancelled.")
+                print(style("\nAppointment cancelled.", "red"))
             except ValidationError as exc:
                 print(exc)
 
