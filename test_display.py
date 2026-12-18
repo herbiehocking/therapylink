@@ -31,14 +31,14 @@ class DisplayTests(unittest.TestCase):
     """Tests for colours, headings and boxes, and their plain fallbacks."""
 
     def test_plain_text_when_output_is_not_a_terminal(self):
-        # the unit tests' output is not a terminal, so nothing is styled
-        self.assertEqual(display.style("hi", "red"), "hi")
-        self.assertEqual(display.heading("Menu"), "\n=== Menu ===")
-        self.assertEqual(display.box(["a", "bcd"]),
-                         "+-----+\n| a   |\n| bcd |\n+-----+")
-        self.assertEqual(display.banner("a", "b", 7),
-                         display.box(["a b"], width=7))
-        self.assertEqual(display.rule(5), "")
+        with patch("sys.stdout", io.StringIO()):
+            self.assertEqual(display.style("hi", "red"), "hi")
+            self.assertEqual(display.heading("Menu"), "\n=== Menu ===")
+            self.assertEqual(display.box(["a", "bcd"]),
+                             "+-----+\n| a   |\n| bcd |\n+-----+")
+            self.assertEqual(display.banner("a", "b", 7),
+                             display.box(["a b"], width=7))
+            self.assertEqual(display.rule(5), "")
 
     def test_lines_need_a_terminal_that_can_print_them(self):
         with patch("sys.stdout", FakeTerminal()):
@@ -75,7 +75,8 @@ class DisplayTests(unittest.TestCase):
         today = date.today()
         entries = [{"date": (today - timedelta(days=n)).isoformat(),
                     "score": score} for n, score in ((1, 6), (2, 1))]
-        plain = records.mood_chart(entries, today)
+        with patch("sys.stdout", io.StringIO()):
+            plain = records.mood_chart(entries, today)
         with patch("sys.stdout", FakeTerminal()), \
                 patch.dict("os.environ", clear=True):
             coloured = records.mood_chart(entries, today)

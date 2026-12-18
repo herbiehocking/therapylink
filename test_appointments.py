@@ -1,10 +1,12 @@
 """Tests for appointments.py (run with: python test_appointments.py)."""
 
+import io
 import os
 import shutil
 import tempfile
 import unittest
 from datetime import date, timedelta
+from unittest.mock import patch
 
 import appointments
 import storage
@@ -192,7 +194,9 @@ class AppointmentTests(unittest.TestCase):
         None if it has no row."""
         label = (f"{appointments.DAYS[day.weekday()]} {day.day:02d} "
                  f"{appointments.MONTHS[day.month - 1]}")
-        for line in appointments.calendar_text("mhwp1").splitlines():
+        with patch("sys.stdout", io.StringIO()):  # plain text, no colours
+            text = appointments.calendar_text("mhwp1")
+        for line in text.splitlines():
             if line.startswith(label):
                 return line[len(label):].split()
         return None
